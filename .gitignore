@@ -120,3 +120,6 @@ $RECYCLE.BIN/
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+# npm (로컬 전용, 커밋하지 않음)
+package.json
+package-lock.json
