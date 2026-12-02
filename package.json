@@ -1,0 +1,11 @@
+{
+  "name": "unity-2d-capybara-clicker",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "type": "commonjs",
+  "private": "true",
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}
