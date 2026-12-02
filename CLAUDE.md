@@ -2,58 +2,88 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 프로젝트 개요
+## 게임
 
-카피바라 클리커 — Unity 2D 클리커 게임. 현재는 초기 단계로, 폴더 구조와 커밋 검사 환경만 갖춰져 있고 게임 코드는 `Assets/02.Scripts/Test.cs` 뿐이다.
+세로 화면 2D 클리커다. 카피바라를 눌러 골드를 벌고, 골드로 업그레이드를 산다.
 
-- Unity 에디터: **6000.3.22f1** (`ProjectSettings/ProjectVersion.txt`)
-- 렌더 파이프라인: URP 2D (`Assets/Settings/Renderer2D.asset`, `UniversalRP.asset`)
-- 입력: **새 Input System 전용** (`activeInputHandler: 1`). 레거시 `UnityEngine.Input` API는 쓰지 않는다. 액션 정의는 `Assets/Settings/InputSystem_Actions.inputactions`.
-- UI 텍스트: TextMesh Pro
-- 빌드에 포함된 씬: `Assets/01.Scenes/SampleScene.unity` 하나
-- 기본 해상도 1920×1080
+- Unity 6000.3.22f1, URP 2D Renderer (`Assets/Settings/Renderer2D.asset`)
+- 씬은 `Assets/01.Scenes/SampleScene.unity` 하나이며 빌드 설정에 등록된 씬도 이것뿐이다.
+- UI 기준 해상도는 1080×2400이다(HUD, UI_Login 프리팹의 Canvas Scaler).
 
-## 폴더 구조 규칙
+## 범위
 
-`Assets/` 아래 직접 만든 리소스는 번호 접두사 폴더에 둔다.
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 요청에 없는 기능은 추가하지 않는다.
 
-| 폴더 | 용도 |
-|---|---|
-| `01.Scenes` | 씬 |
-| `02.Scripts` | 게임 C# 코드 (lint 대상은 이 폴더뿐) |
-| `03.Prefabs` / `04.Sprites` / `05.Animations` / `06.Audio` / `07.Font` / `08.Data` | 각 리소스 |
+## 용어
 
-`Assets/AssetStore/Capybara_Clicker_Asset/`은 외부 에셋 팩(프리팹·스프라이트·애니메이션·오디오·폰트)이다. 원본은 수정하지 말고 필요하면 위 번호 폴더로 복사/파생해서 쓴다. `Assets/Settings`, `Assets/TextMesh Pro`는 Unity/패키지가 생성한 것이다.
+| 기획의 말 | 코드 이름 |
+| --- | --- |
+| 카피바라 | `Capybara` |
+| 오리의 자동 공격 | `AutoClicker` |
+| 골드·젬 | `CurrencyType.Gold`, `CurrencyType.Gem` |
+| 재화 | `Currency` |
+| 클릭 파워·자동 파워 | `ClickPower`, `AutoPower` |
+| 업그레이드 | `UpgradeType`, `UpgradeSpec` |
+| 계정 | `Account`, `PlayerId` |
+| 출석 | `AttendanceManager` |
 
-에셋을 추가·이동·삭제할 때는 `.meta` 파일을 함께 다뤄야 한다(GUID 참조가 깨지지 않도록). 가능하면 Unity 에디터(또는 unity-editor-mcp 도구)를 통해 조작한다.
+## 파일 자리
 
-## 코드 스타일 (`.editorconfig`)
+- 새 에셋은 `Assets` 아래의 번호 폴더(`01.Scenes`, `02.Scripts`, `03.Prefabs`, `04.Sprites`, `05.Animations`, `06.Audio`, `07.Font`, `08.Data`)에 둔다. 스크립트는 `Assets/02.Scripts`, 기획 값은 `Assets/08.Data`에 둔다.
+- 제공 에셋 팩은 `Assets/AssetStore/Capybara_Clicker_Asset/`에 있다.
+  - 프리팹: `02_Prefab/Ingame`(Stage, Capybara, Duck, DamageFloater), `02_Prefab/UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)
+  - `04_Animation`의 클립과 Animator Controller(Capybara, Duck)는 요청 없이 고치지 않는다.
+- SampleScene의 Hierarchy는 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---`, `--- Sound ---` 다섯 묶음이다. 새 오브젝트도 맞는 묶음 아래에 둔다.
+  - Main Camera와 Global Light 2D는 묶음 밖에 있다.
+  - Stage, Capybara, Duck 프리팹은 `--- Game ---`, HUD와 EventSystem은 `--- UI ---`, BGM은 `--- Sound ---` 아래에 있다.
+- Capybara 프리팹은 루트에 Box Collider 2D가 있고, 자식 Visual에 Sprite Renderer와 Animator가 있다.
+- Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `UserSettings`)는 손으로 고치지 않는다. 예외는 커밋 검사용 `Tools/Lint/Lint.csproj`다.
+- 씬·프리팹 수정과 에셋 이동은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리한다.
 
-`Assets/02.Scripts/**.cs`에만 적용된다.
+## UI
 
-- 들여쓰기 스페이스 4칸, 여는 중괄호는 항상 새 줄(Allman)
-- 인터페이스 멤버가 아닌 모든 멤버에 접근 제한자 명시 (IDE0040) — Unity 메시지 메서드도 `private void Start()`처럼 쓴다
-- private 필드: `_camelCase`
-- private `const`, private `static readonly`: `PascalCase`
-- 위 규칙 위반은 warning이며, 커밋 훅에서 실패 처리된다
+- 제공 UI 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
+- uGUI와 TextMeshPro를 사용한다. 기본 TMP 글꼴(LiberationSans) 대신 `06_Font`의 `LilitaOne SDF`와 `ONE-Mobile-POP SDF` 에셋을 쓰고, 세로 화면에서 배치를 확인한다.
 
-## 커밋 검사 (Husky.Net + dotnet format)
+## 입력
 
-`core.hooksPath`가 `.husky`로 설정되어 있고, `.husky/pre-commit`이 다음을 실행한다.
+- 신형 Input System만 쓴다(Player Settings의 Active Input Handling이 Input System 전용). 누름은 `Pointer.current`로 받고 `Input.GetMouseButtonDown`은 쓰지 않는다.
+- 액션 파일은 `Assets/Settings/InputSystem_Actions.inputactions`다. EventSystem에는 `InputSystemUIInputModule`을 쓴다.
 
-```sh
-dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn
-```
+## 코드 규칙
 
-- `Tools/Lint/Lint.csproj`는 **검사 전용** 프로젝트다. `Assets/02.Scripts/**/*.cs`만 컴파일 항목으로 포함하며 Unity 빌드와는 무관하다. Unity가 생성하는 `*.csproj`/`*.sln`은 gitignore 대상이지만 이 파일만 예외로 커밋된다.
-- 커밋 전에 직접 검사: 위 명령 그대로 실행
-- 자동 수정: `dotnet format Tools/Lint/Lint.csproj --severity warn`
-- 새 클론에서 훅 설치: `dotnet tool restore` 후 `dotnet husky install` (Husky.Net 버전은 `dotnet-tools.json`에 고정)
-- 훅은 Husky.Net 방식(`.husky/_/husky.sh`)으로 동작한다. npm 관련 파일(`package.json`, `package-lock.json`, `node_modules/`)은 로컬 전용이며 `.gitignore` 대상이므로 커밋하지 않는다.
-- `.husky/*`는 `.gitattributes`에서 LF로 고정되어 있다. 훅 스크립트를 CRLF로 저장하지 않는다.
+Microsoft .NET 코딩 컨벤션을 따른다.
 
-## 빌드 / 테스트
+| 대상 | 규칙 | 예 |
+| --- | --- | --- |
+| 클래스·메서드·프로퍼티·이벤트 | PascalCase | `Capybara`, `Hit`, `ClickPower` |
+| private 필드 | `_camelCase` | `_clickPower` |
+| 매개변수·지역 변수 | camelCase | `damage` |
+| const·static readonly | PascalCase | `MaxLevel` |
+| 인터페이스 | I + PascalCase | `IFeedback` |
+| 들여쓰기 | 공백 4칸 | |
+| 중괄호 | 새 줄에서 연다 | |
 
-- 별도의 CLI 빌드 스크립트는 없다. 빌드·플레이·테스트는 Unity 에디터에서 하거나 unity-editor-mcp 도구(`build_run`, `editor_playmode_start`, `test_run` 등)를 사용한다.
-- `com.unity.test-framework`는 설치되어 있으나 아직 테스트 어셈블리(`.asmdef`)나 테스트 코드는 없다.
-- 스크립트 수정 후에는 Unity 콘솔(또는 `console_get`)에서 컴파일 에러를 확인한다. `dotnet format` 통과가 Unity 컴파일 성공을 의미하지는 않는다(Lint 프로젝트는 UnityEngine 참조 없이 스타일만 본다).
+Unity에서 더 지키는 것:
+
+- 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
+- `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
+- 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+
+## 커밋 검사
+
+`core.hooksPath`가 `.husky`이고 Husky.Net(`.husky/_/husky.sh`) 방식으로 동작한다.
+
+- pre-commit: `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`
+  - `Tools/Lint/Lint.csproj`는 `Assets/02.Scripts/**/*.cs`만 포함하는 검사 전용 프로젝트다. UnityEngine을 참조하지 않으므로 통과해도 Unity 컴파일 성공을 뜻하지 않는다.
+  - `.editorconfig`는 `Assets/02.Scripts/**.cs`에만 적용되며, 위 코드 규칙 중 들여쓰기·중괄호·접근 제한자·private 필드/const/static readonly 이름을 warning으로 잡아 커밋을 막는다.
+- commit-msg: 첫 줄이 `type: 설명` 또는 `type(scope): 설명` 형식이어야 한다. type은 `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test` 중 하나다.
+- `.husky/*`는 `.gitattributes`에서 LF로 고정되어 있다.
+- npm 관련 파일(`package.json`, `package-lock.json`, `node_modules/`)은 `.gitignore` 대상이므로 커밋하지 않는다.
+
+## 작업 방식
+
+- 요청받은 범위 밖의 파일을 고치지 않는다.
+- 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
