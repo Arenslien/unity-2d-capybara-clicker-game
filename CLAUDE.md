@@ -49,7 +49,7 @@ dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn
 - 커밋 전에 직접 검사: 위 명령 그대로 실행
 - 자동 수정: `dotnet format Tools/Lint/Lint.csproj --severity warn`
 - 새 클론에서 훅 설치: `dotnet tool restore` 후 `dotnet husky install` (Husky.Net 버전은 `dotnet-tools.json`에 고정)
-- `package.json`에도 npm `husky`가 devDependency로 있지만 실제 훅은 Husky.Net 방식(`.husky/_/husky.sh`)으로 동작한다.
+- 훅은 Husky.Net 방식(`.husky/_/husky.sh`)으로 동작한다. npm 관련 파일(`package.json`, `package-lock.json`, `node_modules/`)은 로컬 전용이며 `.gitignore` 대상이므로 커밋하지 않는다.
 - `.husky/*`는 `.gitattributes`에서 LF로 고정되어 있다. 훅 스크립트를 CRLF로 저장하지 않는다.
 
 ## 빌드 / 테스트
