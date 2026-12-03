@@ -14,7 +14,7 @@ public class SoundFeedback : MonoBehaviour, IFeedback
         _audioSource = GetComponent<AudioSource>();
     }
 
-    public void PlayFeedback()
+    public void PlayFeedback(ClickInfo clickInfo)
     {
         _audioSource.pitch = Random.Range(_minPitch, _maxPitch);
         _audioSource.PlayOneShot(_audioSource.clip);
