@@ -31,7 +31,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 파일 자리
 
-- 새 에셋은 `Assets` 아래의 번호 폴더(`01.Scenes`, `02.Scripts`, `03.Prefabs`, `04.Sprites`, `05.Animations`, `06.Audio`, `07.Font`, `08.Data`)에 둔다. 스크립트는 `Assets/02.Scripts`, 기획 값은 `Assets/08.Data`에 둔다.
+- 새 에셋은 `Assets` 아래의 번호 폴더(`01.Scenes`, `02.Scripts`, `03.Prefabs`, `04.Sprites`, `05.Animations`, `06.Audio`, `07.Font`, `08.Data`, `09.VFX`)에 둔다. 스크립트는 `Assets/02.Scripts`, 기획 값은 `Assets/08.Data`에 둔다.
+- VFX(파티클 프리팹과 그 머티리얼 등)를 직접 만들어야 할 때는 `Assets/09.VFX` 안에 만든다.
 - 제공 에셋 팩은 `Assets/AssetStore/Capybara_Clicker_Asset/`에 있다.
   - 프리팹: `02_Prefab/Ingame`(Stage, Capybara, Duck, DamageFloater), `02_Prefab/UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)
   - `04_Animation`의 클립과 Animator Controller(Capybara, Duck)는 요청 없이 고치지 않는다.
