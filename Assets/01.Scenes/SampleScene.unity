@@ -853,11 +853,41 @@ Transform:
   - {fileID: 602462790}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &385616216 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8302042093286026722, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+--- !u!1 &385616215 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
   m_PrefabInstance: {fileID: 1497509618}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &385616219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385616215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40a68716d24ab8743b5f00fce47f3022, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScaleFeedback
+  _punchScale: 0.2
+  _punchDuration: 0.15
+  _punchVibrato: 5
+  _punchElasticity: 0.5
+--- !u!114 &385616220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 385616215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f969e94dbe1a7424db2a71e11f29fa74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlashFeedback
+  _flashColor: {r: 1, g: 0, b: 0, a: 1}
+  _flashDuration: 0.2
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1510,6 +1540,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1497509621}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 385616220}
+    - targetCorrespondingSourceObject: {fileID: 97251819901635903, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 385616219}
   m_SourcePrefab: {fileID: 100100000, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
 --- !u!4 &1497509619 stripped
 Transform:
@@ -1528,11 +1564,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f30545c496374c41be3c563bd1ff0e3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Capybara
-  _visual: {fileID: 385616216}
-  _punchScale: 0.2
-  _punchDuration: 0.15
-  _punchVibrato: 5
-  _punchElasticity: 0.5
 --- !u!1 &1506434937
 GameObject:
   m_ObjectHideFlags: 0
