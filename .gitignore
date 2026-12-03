@@ -123,3 +123,5 @@ Tools/Lint/obj/
 # npm (로컬 전용, 커밋하지 않음)
 package.json
 package-lock.json
+# Archify 다이어그램 출력 (로컬 전용, 커밋하지 않음)
+/.archify/
