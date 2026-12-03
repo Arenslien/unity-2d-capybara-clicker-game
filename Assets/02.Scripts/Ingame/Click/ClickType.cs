@@ -1,5 +1,5 @@
 public enum ClickType
 {
-    Manul,
+    Manual,
     Auto
 }
