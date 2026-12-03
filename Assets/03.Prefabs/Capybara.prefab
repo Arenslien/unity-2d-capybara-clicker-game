@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2830285508231899989}
   - component: {fileID: 7167683081769479846}
+  - component: {fileID: 28435021909283541}
   m_Layer: 0
   m_Name: ClickParticle
   m_TagString: Untagged
@@ -44,7 +45,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0e4a11bc6f3a114cbb0db6a0266582f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClickParticleFeedback
-  _particlePrefab: {fileID: 266106538769195813, guid: 73b5d438d727d5a40adca985c41baa84, type: 3}
+  _effectFactory: {fileID: 28435021909283541}
+--- !u!114 &28435021909283541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 693027570474038749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 881fa37bed573374794316d6cce7ad96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ClickEffectFactory
+  _prefab: {fileID: 481908156221514916, guid: 73b5d438d727d5a40adca985c41baa84, type: 3}
+  _defaultCapacity: 10
+  _maxSize: 30
 --- !u!1 &3199754571685073426
 GameObject:
   m_ObjectHideFlags: 0
@@ -103,6 +119,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7383960919072884705}
   - component: {fileID: 827419761340323917}
+  - component: {fileID: 8114647593886503381}
   m_Layer: 0
   m_Name: DamageFloat
   m_TagString: Untagged
@@ -137,8 +154,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28f75f2c72d68f94c84d2b85f488e57d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
-  _floaterPrefab: {fileID: 330227289936528247, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _floaterFactory: {fileID: 8114647593886503381}
   _randomOffset: {x: 0.4, y: 0.2}
+--- !u!114 &8114647593886503381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3455551822321494643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 143ec52903a90d9458e6c0e097e7a093, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFactory
+  _prefab: {fileID: 330227289936528247, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _defaultCapacity: 20
+  _maxSize: 50
 --- !u!1 &3729834661109371476
 GameObject:
   m_ObjectHideFlags: 0

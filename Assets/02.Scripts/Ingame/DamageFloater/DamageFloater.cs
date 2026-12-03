@@ -1,8 +1,9 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 맞은 자리에 대미지 숫자를 튀어나오게 띄웠다가 올라가며 사라지게 하는 플로터
+// 맞은 자리에 대미지 숫자를 튀어나오게 띄웠다가 올라가며 사라지면 풀로 돌아가는 플로터
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -24,6 +25,7 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private float _fadeDelay = 0.4f;
 
     private Sequence _sequence;
+    private Action<DamageFloater> _release;
 
     private void Awake()
     {
@@ -40,8 +42,17 @@ public class DamageFloater : MonoBehaviour
         _sequence?.Kill();
     }
 
+    public void Initialize(Action<DamageFloater> release)
+    {
+        // 다 떴을 때 돌아갈 곳을 기억한다
+        _release = release;
+    }
+
     public void Show(ClickInfo clickInfo)
     {
+        // 풀에서 다시 꺼냈을 때 남은 Tween이 있으면 끊는다
+        _sequence?.Kill();
+
         // 클릭 종류에 맞는 색과 크기를 고른다
         bool isManual = clickInfo.ClickType == ClickType.Manual;
         Color color = isManual ? _manualColor : _autoColor;
@@ -59,7 +70,7 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration));
         _sequence.Insert(_fadeDelay, DOTween.To(() => _damageText.alpha, alpha => _damageText.alpha = alpha, 0f, _riseDuration - _fadeDelay));
 
-        // 다 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 다 끝나면 풀로 돌아간다
+        _sequence.OnComplete(() => _release?.Invoke(this));
     }
 }

@@ -3,15 +3,15 @@ using UnityEngine;
 // 카피바라를 직접 클릭한 자리에 파티클 이펙트를 터뜨리는 피드백
 public class ClickParticleFeedback : MonoBehaviour, IFeedback
 {
-    [Header("파티클")]
-    [SerializeField] private ParticleSystem _particlePrefab;
+    [Header("이펙트 팩토리")]
+    [SerializeField] private ClickEffectFactory _effectFactory;
 
     private void Awake()
     {
-        // 프리팹 칸이 비어 있으면 알린다
-        if (_particlePrefab == null)
+        // 팩토리 칸이 비어 있으면 알린다
+        if (_effectFactory == null)
         {
-            Debug.LogError("ClickParticleFeedback: Particle Prefab 칸이 비어 있습니다. 파티클 프리팹을 연결하세요.", this);
+            Debug.LogError("ClickParticleFeedback: Effect Factory 칸이 비어 있습니다. ClickEffectFactory를 연결하세요.", this);
         }
     }
 
@@ -20,13 +20,7 @@ public class ClickParticleFeedback : MonoBehaviour, IFeedback
         // 수동 클릭일 때만 재생한다
         if (clickInfo.ClickType != ClickType.Manual) return;
 
-        // 맞은 자리에 파티클을 만든다
-        ParticleSystem particle = Instantiate(_particlePrefab, clickInfo.HitPosition, Quaternion.identity);
-
-        // 한 번만 재생하고, 끝나면 스스로 지워지게 한다
-        ParticleSystem.MainModule main = particle.main;
-        main.loop = false;
-        main.stopAction = ParticleSystemStopAction.Destroy;
-        particle.Play();
+        // 팩토리에서 이펙트를 받아 맞은 자리에서 재생한다
+        _effectFactory.Create(clickInfo.HitPosition);
     }
 }
