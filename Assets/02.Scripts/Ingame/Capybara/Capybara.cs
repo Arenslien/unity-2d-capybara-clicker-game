@@ -1,22 +1,26 @@
+using DG.Tweening;
 using UnityEngine;
 
 // 클릭을 하면 카피바라 맞고 싶다.
 public class Capybara : MonoBehaviour
 {
-    // 카피바라를 때리는 방법
-    // 1. 사용자: 마우스 클릭
-    // 2. 오리:    자동 클릭
-    // 3. 스페이스바:   클릭
-    // - 위 규칙은 상호작용에 의해서 이루어진다.
+    [Header("그림")]
+    [SerializeField] private Transform _visual;
 
-    public void Click()
-    {
-    }
+    [SerializeField] private float _punchScale = 0.2f;
+    [SerializeField] private float _punchDuration = 0.15f;
+    [SerializeField] private int _punchVibrato = 5;
+    [SerializeField] private float _punchElasticity = 0.5f;
+
 
     public void Hit(double damage)
     {
         Debug.Log($"카피바라 맞음! 대미지: {damage}");
 
         GameManager.Instance.AddGold(damage);
+
+        _visual.DOKill();
+        _visual.localScale = Vector3.one;
+        _visual.DOPunchScale(Vector3.one * _punchScale, _punchDuration, _punchVibrato, _punchElasticity);
     }
 }
