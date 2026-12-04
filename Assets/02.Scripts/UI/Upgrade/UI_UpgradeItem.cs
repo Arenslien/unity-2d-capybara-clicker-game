@@ -13,9 +13,13 @@ public class UI_UpgradeItem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _costText;
     [SerializeField] private Button _buyButton;
 
+    private PurchaseUpgradeUseCase _purchaseUpgradeUseCase;
 
     private void Start()
     {
+        _purchaseUpgradeUseCase = new PurchaseUpgradeUseCase();
+
+        CurrencyManager.Instance.OnCurrencyChanged += () => Refresh(UpgradeManager.Instance.Get(_upgradeType));
         UpgradeManager.Instance.OnUpgradeChanged += Refresh;
 
         _buyButton.onClick.AddListener(OnBuyButtonClicked);
@@ -34,9 +38,12 @@ public class UI_UpgradeItem : MonoBehaviour
         _descriptionText.text = string.Format(upgrade.Spec.DescriptionFormat, upgrade.Effect.ToFormattedString());
 
         _costText.text = upgrade.IsMaxLevel ? MaxCostText : upgrade.Cost.ToFormattedString();
+
+        _buyButton.interactable = _purchaseUpgradeUseCase.CanExecute(_upgradeType);
     }
 
     private void OnBuyButtonClicked()
     {
+        _purchaseUpgradeUseCase.Execute(_upgradeType);
     }
 }
