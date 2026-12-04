@@ -11,7 +11,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     private readonly IUpgradeRepository _repository = new PlayerPrefsUpgradeRepository();
 
     // 업그레이드 레벨이 오르면 그 업그레이드를 알린다
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
     // 클릭 파워 = (1 + 귤 간식) × (1 + 온천 힐링 / 100) × (1 + 황금 카피바라 / 100)
     public double ClickPower =>
@@ -74,7 +74,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
     }
 
-    public Upgrade Get(UpgradeType type)
+    public IReadOnlyUpgrade Get(UpgradeType type)
     {
         // 종류로 업그레이드를 찾는다
         return _upgrades[type];
@@ -83,7 +83,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     public bool TryLevelUp(UpgradeType type)
     {
         // 레벨을 올리지 못하면 알리지 않는다
-        Upgrade upgrade = Get(type);
+        Upgrade upgrade = _upgrades[type];
         if (!upgrade.TryLevelUp()) return false;
 
         // 오른 레벨을 저장하고 알린다
