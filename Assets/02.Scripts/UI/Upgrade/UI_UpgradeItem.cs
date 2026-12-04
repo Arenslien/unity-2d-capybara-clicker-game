@@ -13,7 +13,6 @@ public class UI_UpgradeItem : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _costText;
     [SerializeField] private Button _buyButton;
 
-    private Upgrade _upgrade;
 
     private void Start()
     {
@@ -28,9 +27,9 @@ public class UI_UpgradeItem : MonoBehaviour
     {
         if (upgrade.Type != _upgradeType) return;
 
-        _levelText.text = $"Lv.{_upgrade.Level}";
+        _levelText.text = $"Lv.{upgrade.Level}";
 
-        _nameText.text = _upgrade.Spec.Name;
+        _nameText.text = upgrade.Spec.Name;
 
         _descriptionText.text = string.Format(upgrade.Spec.DescriptionFormat, upgrade.Effect.ToFormattedString());
 
