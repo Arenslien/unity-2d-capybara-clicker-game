@@ -28,7 +28,7 @@ public class UI_Currency : MonoBehaviour
     private void Refresh()
     {
         // 골드와 젬을 텍스트에 표시한다
-        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
-        _gemText.text = CurrencyManager.Instance.Gem.ToFormattedString();
+        _goldText.text = CurrencyManager.Instance.Get(CurrencyType.Gold).ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Get(CurrencyType.Gem).ToFormattedString();
     }
 }
