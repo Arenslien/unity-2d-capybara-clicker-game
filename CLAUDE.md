@@ -92,3 +92,5 @@ Unity에서 더 지키는 것:
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
 - 커밋·푸시할 변경이 많으면 한 커밋에 몰지 않고 의미 있는 작업 단위(기능 하나, 수정 하나, 에셋 이동 하나 등)로 나눠 커밋한다. 각 커밋이 따로 컴파일되도록 순서를 정한다.
+- 인게임 코드(`Assets/02.Scripts/Ingame`)를 다룰 때는 `.claude/rules/ingame.md`를 따른다.
+- 아웃게임 코드(`Assets/02.Scripts/Outgame`, `Assets/02.Scripts/UI`)를 다룰 때는 `.claude/rules/outgame.md`를 따른다.

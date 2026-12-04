@@ -1,17 +1,16 @@
 ---
 paths:
   - "Assets/02.Scripts/Ingame/**"
-  - "Assets/02.Scripts/UI/**"
 ---
 
 ## 인게임 구조
 
-클릭 한 번은 `Clicker`/`AutoClicker` → `Capybara.Hit` → `GameManager`(골드) + `FeedbackContainer`(연출) 순서로 흐른다.
+클릭 한 번은 `Clicker`/`AutoClicker` → `Capybara.Hit` → `CurrencyManager`(골드) + `FeedbackContainer`(연출) 순서로 흐른다.
 
 - 때리기
-  - `Clicker`(`--- Click ---`의 Clicker 오브젝트): `Pointer.current`의 누름을 뗀 프레임에 화면 좌표를 월드 좌표로 바꾸고, `Physics2D.OverlapPoint`로 `Capybara`를 찾아 `ClickPower`로 때린다. `ClickType.Manual`.
-  - `AutoClicker`(씬의 Duck 인스턴스): `_interval`마다 카피바라 위치를 `AutoPower`로 때린다. `ClickType.Auto`.
-- `Capybara.Hit(damage, hitPosition, clickType)`: `GameManager.Instance.AddGold`로 골드를 더하고, `ClickInfo`(읽기 전용 구조체: `Damage`, `HitPosition`, `ClickType`)를 만들어 `FeedbackContainer.PlayAllFeedback`에 넘긴다.
+  - `Clicker`(`--- Click ---`의 Clicker 오브젝트): `Pointer.current`의 누름을 뗀 프레임에 화면 좌표를 월드 좌표로 바꾸고, `Physics2D.OverlapPoint`로 `Capybara`를 찾아 `UpgradeManager.Instance.ClickPower`로 때린다. `ClickType.Manual`.
+  - `AutoClicker`(씬의 Duck 인스턴스): `_interval`마다 카피바라 위치를 `UpgradeManager.Instance.AutoPower`로 때린다. `ClickType.Auto`.
+- `Capybara.Hit(damage, hitPosition, clickType)`: `CurrencyManager.Instance.Add`로 대미지만큼 골드를 더하고, `ClickInfo`(읽기 전용 구조체: `Damage`, `HitPosition`, `ClickType`)를 만들어 `FeedbackContainer.PlayAllFeedback`에 넘긴다.
 - 피드백(`Assets/02.Scripts/Ingame/Feedback`)
   - 모든 타격 연출은 `IFeedback.PlayFeedback(ClickInfo)`를 구현한다. `FeedbackContainer`가 `Awake`에서 자식의 `IFeedback`을 모두 모아 차례로 호출하므로, 새 피드백은 Capybara 프리팹 자식에 붙이기만 하면 된다.
   - Capybara 프리팹 자식: ClickParticle(`ClickParticleFeedback`), CameraShake(`CameraShakeFeedback`), DamageFloat(`DamageFloaterFeedback`), Visual(`ScaleFeedback`, `FlashFeedback`), Sound(`SoundFeedback`).
@@ -25,4 +24,4 @@ paths:
   - `ClickEffectFactory`(ClickParticle 자식) → `ClickEffect`(`Assets/09.VFX/ClickHitVFX.prefab` 루트): 파티클의 Stop Action을 Callback으로 두고 `OnParticleSystemStopped`에서 돌아간다. Play On Awake는 꺼 둔다.
   - 풀 오브젝트는 다시 꺼낼 때 위치·색·알파·Tween 같은 이전 상태를 처음 값으로 되돌린다.
   - 피드백은 프리팹이 아니라 팩토리를 `[SerializeField]`로 받는다.
-- `GameManager`(`SingletonBehaviour<GameManager>`): `ClickPower`, `AutoPower`, 골드·젬을 들고, 재화가 바뀌면 `OnCurrencyChanged`로 알린다. `UI_Currency`가 이를 구독해 표시한다.
+- 골드와 클릭·자동 파워는 아웃게임 매니저가 맡는다. 인게임은 매니저의 공개 메서드·프로퍼티만 부르고, 그 구조는 `.claude/rules/outgame.md`를 따른다.
