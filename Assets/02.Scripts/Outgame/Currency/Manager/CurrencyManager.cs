@@ -37,15 +37,16 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         OnCurrencyChanged?.Invoke();
     }
 
-    public void TrySpend(Currency cost)
+    public bool TrySpend(Currency cost)
     {
         // 부족하면 쓰지 않는다
         int index = (int)cost.Type;
-        if (_balances[index] < cost) return;
+        if (_balances[index] < cost) return false;
 
         // 빼고 저장한 뒤 알린다
         _balances[index] -= cost;
         _repository.Save(_balances[index]);
         OnCurrencyChanged?.Invoke();
+        return true;
     }
 }
