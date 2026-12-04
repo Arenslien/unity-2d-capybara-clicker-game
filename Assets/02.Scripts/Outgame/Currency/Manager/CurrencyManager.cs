@@ -1,30 +1,51 @@
 using System;
 
+// 재화 관리를 위한 - CRUDS
+// - C: Create  : CurrencyType에서 관리
+// - R: Read    : Get 프로퍼티
+// - U: Update  : Add & TrySpend
+// - D: Delete  : CurrencyType에서 관리
+// - S: Search  :
+
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-    private readonly double[] _balances = new double[(int)CurrencyType.Count];
-    public double Get(CurrencyType type) => _balances[(int)type];
+    private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
+    private readonly ICurrencyRepository _repository = new PlayerPrefsCurrencyRepository();
+
+    public Currency Get(CurrencyType type) => _balances[(int)type];
 
     // 골드나 젬이 바뀌면 알린다
     public event Action OnCurrencyChanged;
 
-    public void Add(CurrencyType type, double amount)
+    protected override void Awake()
     {
-        // 음수는 무시한다
-        if (amount < 0) return;
+        base.Awake();
 
-        // 더하고 알린다
-        _balances[(int)type] += amount;
+        // 저장소에서 모든 재화 잔액을 불러온다
+        for (int i = 0; i < (int)CurrencyType.Count; i++)
+        {
+            _balances[i] = _repository.Load((CurrencyType)i);
+        }
+    }
+
+    public void Add(Currency amount)
+    {
+        // 같은 종류의 잔액에 더하고 저장한 뒤 알린다
+        int index = (int)amount.Type;
+        _balances[index] += amount;
+        _repository.Save(_balances[index]);
         OnCurrencyChanged?.Invoke();
     }
 
-    public void TrySpend(CurrencyType type, double amount)
+    public void TrySpend(Currency cost)
     {
-        // 음수이거나 부족하면 쓰지 않는다
-        if (amount < 0 || _balances[(int)type] < amount) return;
+        // 부족하면 쓰지 않는다
+        int index = (int)cost.Type;
+        if (_balances[index] < cost) return;
 
-        // 빼고 알린다
-        _balances[(int)type] -= amount;
+        // 빼고 저장한 뒤 알린다
+        _balances[index] -= cost;
+        _repository.Save(_balances[index]);
         OnCurrencyChanged?.Invoke();
     }
 }
