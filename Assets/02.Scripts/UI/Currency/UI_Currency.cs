@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-// GameManager의 재화 변경 이벤트를 구독해 골드·젬 텍스트를 갱신하는 UI
+// CurrencyManager의 재화 변경 이벤트를 구독해 골드·젬 텍스트를 갱신하는 UI
 public class UI_Currency : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI _goldText;
@@ -10,7 +10,7 @@ public class UI_Currency : MonoBehaviour
     private void Start()
     {
         // 재화가 바뀔 때만 갱신하도록 구독한다
-        GameManager.Instance.OnCurrencyChanged += Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
 
         // 처음 값을 한 번 표시한다
         Refresh();
@@ -19,16 +19,16 @@ public class UI_Currency : MonoBehaviour
     private void OnDestroy()
     {
         // 매니저가 먼저 사라졌으면 해제할 것이 없다
-        if (GameManager.Instance == null) return;
+        if (CurrencyManager.Instance == null) return;
 
         // 구독을 해제한다
-        GameManager.Instance.OnCurrencyChanged -= Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
     }
 
     private void Refresh()
     {
         // 골드와 젬을 텍스트에 표시한다
-        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
-        _gemText.text = GameManager.Instance.Gem.ToFormattedString();
+        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Gem.ToFormattedString();
     }
 }
