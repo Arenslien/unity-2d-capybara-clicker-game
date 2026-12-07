@@ -15,6 +15,14 @@ public class AccountManager : SingletonBehaviour<AccountManager>
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
 
+        // 중복이라 지워질 인스턴스면 더 하지 않는다.
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // DontDestroyOnLoad는 루트 오브젝트에만 듣으므로 묶음에서 떼어 낸 뒤 씬 전환에도 남긴다.
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
 
         // 인증 서비스를 만든다.
