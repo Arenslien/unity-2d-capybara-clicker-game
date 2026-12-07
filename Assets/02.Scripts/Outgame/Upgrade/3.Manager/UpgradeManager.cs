@@ -1,14 +1,17 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 기획 테이블로 업그레이드 다섯 종류를 만들어 들고, 종류별 조회와 레벨업, 클릭·자동 파워 계산을 맡는 매니저.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
-    private readonly IUpgradeRepository _repository = new PlayerPrefsUpgradeRepository();
+    private IUpgradeRepository _repository;
 
     // 업그레이드 레벨이 오르면 그 업그레이드를 알린다
     public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
@@ -66,6 +69,22 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
                 $"업그레이드 테이블에는 모든 종류가 한 번씩 있어야 합니다. " +
                 $"빠짐: [{string.Join(", ", missing)}], 겹침: [{string.Join(", ", duplicated)}], 알 수 없음: [{string.Join(", ", unknowns)}]");
         }
+
+        // 로그인한 이메일이 없으면 0레벨로 채워 두고 로그인 씬을 연다
+        AccountManager accountManager = AccountManager.Instance;
+        if (accountManager == null || !accountManager.IsSignedIn)
+        {
+            Debug.LogWarning($"{nameof(UpgradeManager)}: 로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            foreach (UpgradeSpec spec in _specTable.Specs)
+            {
+                _upgrades[spec.Type] = new Upgrade(spec, 0);
+            }
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 계정별 저장소를 만든다
+        _repository = new PlayerPrefsUpgradeRepository(accountManager.Email);
 
         // 줄마다 저장소에서 저장된 레벨의 업그레이드를 불러온다
         foreach (UpgradeSpec spec in _specTable.Specs)
