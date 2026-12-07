@@ -9,7 +9,7 @@ public class LocalAuthService : IAuthService
     private const string PasswordKeyPrefix = "Auth_Password_";
     private const string LoggedInEmailKey = "Auth_LoggedInEmail";
 
-    public AuthResult Login(Account account)
+    public AuthResult LogIn(Account account)
     {
         // 가입된 이메일인지 확인한다
         string passwordKey = PasswordKeyPrefix + account.Email;
