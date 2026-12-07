@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 이메일·비밀번호 입력과 로그인 버튼을 받고, 로그인에 성공하면 로딩 화면을 보이며 게임 씬을 여는 로그인 화면 UI
+// 이메일·비밀번호 입력을 명세로 검사해 로그인 버튼을 켜고 끄며, 로그인에 성공하면 로딩 화면을 보이며 게임 씬을 여는 로그인 화면 UI
 public class UI_Login : MonoBehaviour
 {
     [SerializeField] private TMP_InputField _emailInput;
@@ -25,6 +25,8 @@ public class UI_Login : MonoBehaviour
     private bool _isLoading;
 
     private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
+    private readonly EmailSpecification _emailSpec = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpec = new PasswordSpecification();
 
     private void Start()
     {
@@ -35,14 +37,47 @@ public class UI_Login : MonoBehaviour
         _loginPanel.SetActive(true);
         _loadingPanel.SetActive(false);
 
-        // 로그인 버튼 클릭을 연결한다
+        // 로그인 버튼 클릭과 두 칸의 입력 변경을 연결한다
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
+
+        // 처음 입력값으로 버튼 상태를 맞춘다
+        OnInputChanged(string.Empty);
     }
 
     private void OnDestroy()
     {
-        // 버튼 클릭 연결을 해제한다
+        // 버튼 클릭과 입력 변경 연결을 해제한다
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+    }
+
+    private void OnInputChanged(string _)
+    {
+        // 두 칸의 글자를 각각 명세로 검사한다
+        string email = _emailInput.text;
+        string password = _passwordInput.text;
+        bool isEmailValid = _emailSpec.IsSatisfiedBy(email);
+        bool isPasswordValid = _passwordSpec.IsSatisfiedBy(password);
+
+        // 입력한 칸이 틀렸으면 그 이유를, 아니면 빈 글을 보여 준다. 아직 비어 있는 칸은 탓하지 않는다
+        if (!isEmailValid && email.Length > 0)
+        {
+            _messageText.text = _emailSpec.ErrorMessage;
+        }
+        else if (!isPasswordValid && password.Length > 0)
+        {
+            _messageText.text = _passwordSpec.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 둘 다 맞고 불러오는 중이 아닐 때만 로그인 버튼을 켠다
+        _loginButton.interactable = isEmailValid && isPasswordValid && !_isLoading;
     }
 
     private void OnLoginButtonClicked()
