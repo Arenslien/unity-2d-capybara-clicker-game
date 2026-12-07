@@ -119,6 +119,44 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &82147846 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 561444306441813178, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 1143937737}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+--- !u!114 &102933935 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8756980514023781551, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 1143937737}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+--- !u!114 &216493895 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2040743001750857726, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 1143937737}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1 &622902937 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1949420630499030169, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 1143937737}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &693240750
 GameObject:
   m_ObjectHideFlags: 0
@@ -283,6 +321,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2507213647707613353, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2507213647707613353, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
@@ -355,6 +397,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5090667557142842435, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5090667557142842435, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
@@ -372,6 +418,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6122399057729991085, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
       propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6122399057729991085, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6122399057729991085, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
@@ -506,6 +556,14 @@ PrefabInstance:
       propertyPath: m_AnchorMin.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8608573897569465813, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8608573897569465813, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 9112618241588769639, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
       propertyPath: m_TextStyleHashCode
       value: -1183493901
@@ -513,13 +571,32 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1949420630499030169, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1143937742}
   m_SourcePrefab: {fileID: 100100000, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
 --- !u!224 &1143937738 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7650492169334758194, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
   m_PrefabInstance: {fileID: 1143937737}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1143937742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 622902937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 531027fb1cdec29408f117be03767695, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_Login
+  _emailInput: {fileID: 82147846}
+  _passwordInput: {fileID: 102933935}
+  _messageText: {fileID: 1880721208}
+  _loginButton: {fileID: 216493895}
 --- !u!1 &1390534174
 GameObject:
   m_ObjectHideFlags: 0
@@ -600,6 +677,17 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
+--- !u!114 &1880721208 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8340057811527050898, guid: ac6e99c0c38964b13a8a7c5c675781c2, type: 3}
+  m_PrefabInstance: {fileID: 1143937737}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
