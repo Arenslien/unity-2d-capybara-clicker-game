@@ -60,6 +60,12 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 오늘 KST 날짜로 저장된 출석 상태를 불러온다
         _attendance = _repository.Load(Today);
+
+        // 끝난 사이클이면 오늘 시작하는 새 사이클로 바꾸고, 바뀌었을 때만 저장한다(알리지 않는다)
+        if (_attendance.TryStartNewCycle(Today))
+        {
+            _repository.Save(_attendance);
+        }
     }
 
     public Currency GetReward(int day)

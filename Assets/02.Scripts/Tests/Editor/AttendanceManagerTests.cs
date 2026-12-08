@@ -190,7 +190,135 @@ public class AttendanceManagerTests
         Assert.That(_manager.GetReward(3), Is.EqualTo(new Currency(CurrencyType.Gold, 10000)));
     }
 
+    [Test]
+    public void 끝난_사이클을_10일에_초기화하면_시작_10일_0칸_수령일_null의_새_사이클이고_CanClaimToday는_true다()
+    {
+        // 준비: 저장소가 사이클 1일·3칸·마지막 6일을 돌려주고 시계는 10일이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(10));
+
+        // 확인: 시작 10일·0칸·마지막 수령일 null이고 오늘 받을 수 있다.
+        IReadOnlyAttendance state = _manager.Get();
+        Assert.That(state.CycleStartDate, Is.EqualTo(Day(10)));
+        Assert.That(state.ClaimedCount, Is.EqualTo(0));
+        Assert.That(state.LastClaimDate, Is.Null);
+        Assert.That(_manager.CanClaimToday, Is.True);
+    }
+
+    [Test]
+    public void 끝난_사이클을_10일에_초기화하면_Save가_한_번_불리고_저장한_값은_새_사이클이다()
+    {
+        // 준비: 저장소가 사이클 1일·3칸·마지막 6일을 돌려주고 시계는 10일이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(10));
+
+        // 확인: Save가 한 번 불렸고 저장한 값은 시작 10일·0칸·마지막 수령일 null이다.
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+        Assert.That(_repository.Saved[0].CycleStartDate, Is.EqualTo(Day(10)));
+        Assert.That(_repository.Saved[0].ClaimedCount, Is.EqualTo(0));
+        Assert.That(_repository.Saved[0].LastClaimDate, Is.Null);
+    }
+
+    [Test]
+    public void 접속만_한_뒤_12일에_받으면_시작일은_10일이고_16일까지_같은_사이클이다()
+    {
+        // 준비: 끝난 사이클을 10일에 초기화한다(접속만 하고 받지 않는다).
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(10));
+
+        // 실행: 시계를 12일로 옮겨 받는다.
+        _clock.UtcNow = Day(12);
+        bool claimed = _manager.TryClaim();
+
+        // 확인: 성공하고 시작 10일·1칸·마지막 12일이며 Save는 모두 두 번이다.
+        Assert.That(claimed, Is.True);
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(10)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(1));
+        Assert.That(_manager.Get().LastClaimDate, Is.EqualTo(Day(12)));
+        Assert.That(_repository.SaveCount, Is.EqualTo(2));
+
+        // 확인: 16일에는 같은 사이클이라 받을 수 있고 17일에는 받을 수 없다.
+        _clock.UtcNow = Day(16);
+        Assert.That(_manager.CanClaimToday, Is.True);
+        _clock.UtcNow = Day(17);
+        Assert.That(_manager.CanClaimToday, Is.False);
+    }
+
+    [Test]
+    public void 접속만_하고_저장된_사이클을_같은_날_다시_초기화하면_시작일은_그대로이고_Save는_없다()
+    {
+        // 준비: 저장소가 시작 10일·0칸·null(접속만 하고 받지 않은 채 저장된 값)을 돌려주고 시계는 10일이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(10), 0, null), ClockOn(10));
+
+        // 확인: 시작일은 10일 그대로이고 Save는 불리지 않는다.
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(10)));
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+    }
+
     // ---- 경계 ----
+
+    [Test]
+    public void 사이클_마지막_날인_7일에_초기화하면_사이클을_유지하고_Save는_없다()
+    {
+        // 준비: 저장소가 사이클 1일·3칸·마지막 6일을 돌려주고 시계는 7일(사이클 마지막 날)이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(7));
+
+        // 확인: 시작 1일·3칸·마지막 6일 그대로이고 Save는 불리지 않는다.
+        IReadOnlyAttendance state = _manager.Get();
+        Assert.That(state.CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(state.ClaimedCount, Is.EqualTo(3));
+        Assert.That(state.LastClaimDate, Is.EqualTo(Day(6)));
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 사이클이_끝난_첫날인_8일에_초기화하면_새_사이클이_되고_Save는_한_번이다()
+    {
+        // 준비: 저장소가 사이클 1일·3칸·마지막 6일을 돌려주고 시계는 8일(사이클이 끝난 첫날)이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(8));
+
+        // 확인: 시작 8일·0칸·마지막 수령일 null이고 Save는 한 번 불린다.
+        IReadOnlyAttendance state = _manager.Get();
+        Assert.That(state.CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(state.ClaimedCount, Is.EqualTo(0));
+        Assert.That(state.LastClaimDate, Is.Null);
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 칸을_모두_받고_8일에_초기화하면_새_사이클이_되고_받을_수_있으며_Save는_한_번이다()
+    {
+        // 준비: 사이클 1일에 1~7일 매일 받아 7칸·마지막 7일이고 시계는 8일이다.
+        // 실행: 초기화한다.
+        InitializeManager(new Attendance(Day(1), 7, Day(7)), ClockOn(8));
+
+        // 확인: 시작 8일·0칸이고 오늘 받을 수 있으며 Save는 한 번 불린다.
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(0));
+        Assert.That(_manager.CanClaimToday, Is.True);
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void KST_7일_23시_59분에는_사이클을_유지하고_KST_8일_0시에는_새_사이클이_된다()
+    {
+        // 준비·실행: 시작 1일 사이클을 UTC 12-07 14:59(KST 7일 23:59)에 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), new FakeClock(new DateTime(2026, 12, 7, 14, 59, 0)));
+
+        // 확인: 사이클을 유지하고 Save는 불리지 않는다.
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+
+        // 준비·실행: 같은 상태를 UTC 12-07 15:00(KST 8일 00:00)에 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), new FakeClock(new DateTime(2026, 12, 7, 15, 0, 0)));
+
+        // 확인: 시작 8일·0칸의 새 사이클이 되고 Save는 한 번 불린다.
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(0));
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+    }
 
     [Test]
     public void KST_자정_직전에_받은_뒤_같은_시각에는_CanClaimToday와_TryClaim이_false다()
@@ -246,8 +374,9 @@ public class AttendanceManagerTests
     [Test]
     public void 사이클이_끝난_첫날에는_받을_수_없고_저장도_알림도_없다()
     {
-        // 준비: 사이클 1일·6칸·마지막 6일이고 시계는 8일(사이클이 끝난 첫날)이다.
-        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(8));
+        // 준비: 사이클 1일·6칸·마지막 6일을 시계 7일에 초기화한 뒤 시계를 8일(사이클이 끝난 첫날)로 옮긴다.
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(7));
+        _clock.UtcNow = Day(8);
         int changedCount = 0;
         _manager.OnAttendanceChanged += _ => changedCount++;
 
@@ -311,6 +440,20 @@ public class AttendanceManagerTests
         Assert.That(_repository.SaveCount, Is.EqualTo(1));
         Assert.That(changedCount, Is.EqualTo(1));
         Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 끝난_사이클이_새_사이클로_바뀌어도_Initialize는_OnAttendanceChanged를_내지_않는다()
+    {
+        // 준비: Initialize 전에 이벤트를 구독해 호출 횟수를 센다.
+        int changedCount = 0;
+        _manager.OnAttendanceChanged += _ => changedCount++;
+
+        // 실행: 사이클 1일·6칸·마지막 6일을 시계 8일에 초기화한다(새 사이클로 바뀐다).
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(8));
+
+        // 확인: 호출 횟수는 0이다.
+        Assert.That(changedCount, Is.EqualTo(0));
     }
 
     [Test]

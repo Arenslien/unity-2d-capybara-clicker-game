@@ -232,8 +232,9 @@ public class ClaimAttendanceRewardUseCaseTests
     [Test]
     public void 사이클이_끝났으면_CanExecute와_Execute가_모두_false이고_재화를_더하지_않는다()
     {
-        // 준비: 사이클 1일·6칸·마지막 6일이고 시계는 8일(사이클이 끝남)이다.
-        InitializeManager(new Attendance(Day(1), 6, Day(6)), 8);
+        // 준비: 사이클 1일·6칸·마지막 6일을 시계 7일에 초기화한 뒤 시계를 8일(사이클이 끝남)로 옮긴다.
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), 7);
+        _clock.UtcNow = Day(8);
         ClaimAttendanceRewardUseCase useCase = CreateUseCase();
 
         // 실행: 확인하고 수령해 본다.
