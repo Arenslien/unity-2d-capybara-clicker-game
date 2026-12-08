@@ -11,4 +11,14 @@ public class AttendanceRewardSpec
     public CurrencyType CurrencyType => _currencyType;
 
     public double Amount => _amount;
+
+    public AttendanceRewardSpec()
+    {
+        // Unity 직렬화와 Inspector의 줄 추가에서 쓰는 빈 생성자다
+    }
+
+    public AttendanceRewardSpec(CurrencyType currencyType, double amount)
+    {
+        throw new NotImplementedException();
+    }
 }
