@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,11 @@ public class UI_AttendancePopup : MonoBehaviour
     [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
+    [SerializeField] private Button _claimButton;
+    [SerializeField] private TextMeshProUGUI _claimLabel;
+    [SerializeField] private TextMeshProUGUI _messageText;
+    [SerializeField] private GameObject _confetti;
+    [SerializeField] private float _confettiSeconds;
 
     private void Start()
     {
@@ -41,5 +47,20 @@ public class UI_AttendancePopup : MonoBehaviour
     {
         // 팝업을 끈다
         gameObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        throw new NotImplementedException();
+    }
+
+    private void Refresh(IReadOnlyAttendance attendance)
+    {
+        throw new NotImplementedException();
+    }
+
+    private void OnClaimClicked()
+    {
+        throw new NotImplementedException();
     }
 }

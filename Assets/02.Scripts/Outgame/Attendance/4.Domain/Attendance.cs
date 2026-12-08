@@ -2,7 +2,7 @@ using System;
 
 // 7일 기간제 출석 사이클의 시작일, 받은 칸 수, 마지막 수령일을 들고 출석 규칙을 계산하는 엔티티.
 // 날짜는 모두 KST 날짜(시각 없이 날짜만)로 다룬다.
-public class Attendance
+public class Attendance : IReadOnlyAttendance
 {
     public const int CycleDays = 7;
 

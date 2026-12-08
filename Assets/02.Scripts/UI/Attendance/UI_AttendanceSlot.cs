@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,8 @@ public class UI_AttendanceSlot : MonoBehaviour
     // 프리팹의 Day 글자는 넘치는 줄을 Amount로 보내도록 연결되어 있어(TMP Linked overflow), 두 줄을 Day에 함께 적는다
     [SerializeField] private TextMeshProUGUI _dayText;
     [SerializeField] private Image _coinImage;
+    [SerializeField] private GameObject _check;
+    [SerializeField] private GameObject _highlight;
 
     public void SetReward(int day, Currency reward, Sprite icon)
     {
@@ -16,5 +19,10 @@ public class UI_AttendanceSlot : MonoBehaviour
 
         // 재화 아이콘을 바꾼다
         _coinImage.sprite = icon;
+    }
+
+    public void SetState(bool isClaimed, bool isReady)
+    {
+        throw new NotImplementedException();
     }
 }

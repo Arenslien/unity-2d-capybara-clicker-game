@@ -9,6 +9,23 @@ public class AttendanceTests
     private static DateTime Day(int number) => Day1.AddDays(number - 1);
 
     [Test]
+    public void IReadOnlyAttendance로_읽으면_받은_상태를_그대로_보여_준다()
+    {
+        // 준비: 1일에 시작해 1일에 받은 Attendance를 읽기 전용 인터페이스로 본다.
+        Attendance attendance = Attendance.StartCycle(Day(1));
+        attendance.TryClaim(Day(1));
+        IReadOnlyAttendance readOnly = attendance;
+
+        // 실행·확인: 세 값과 세 판정이 모두 맞다.
+        Assert.That(readOnly.CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(readOnly.ClaimedCount, Is.EqualTo(1));
+        Assert.That(readOnly.LastClaimDate, Is.EqualTo(Day(1)));
+        Assert.That(readOnly.CanClaim(Day(1)), Is.False);
+        Assert.That(readOnly.HasClaimedOn(Day(1)), Is.True);
+        Assert.That(readOnly.IsCycleOver(Day(8)), Is.True);
+    }
+
+    [Test]
     public void 새_사이클은_첫날부터_받을_수_있다()
     {
         // 준비: 1일에 시작한 사이클을 만든다.
