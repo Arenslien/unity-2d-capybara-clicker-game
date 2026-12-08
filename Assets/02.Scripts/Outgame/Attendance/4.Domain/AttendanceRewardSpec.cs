@@ -1,0 +1,14 @@
+using System;
+using UnityEngine;
+
+// 출석 보상 한 칸의 기획 값. Inspector에서 채우고 코드에서는 읽기만 한다.
+[Serializable]
+public class AttendanceRewardSpec
+{
+    [SerializeField] private CurrencyType _currencyType;
+    [SerializeField] private double _amount;
+
+    public CurrencyType CurrencyType => _currencyType;
+
+    public double Amount => _amount;
+}
