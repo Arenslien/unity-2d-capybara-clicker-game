@@ -1,7 +1,7 @@
 # 이슈 1. 출석 팝업 열고 닫기와 7일 보상 표시
 
 - 기준 문서: `issues.md`(이슈 1), `prd.md`
-- 상태: 시나리오 확정
+- 상태: 구현 완료(EditMode 테스트 통과, Play 확인 완료)
 
 ## 정한 것
 
@@ -11,7 +11,8 @@
   - `AttendanceRewards`는 PRD ADR-6 구조 표와 ADR-9에 없는 새 타입이다. ADR-9의 "`AttendanceManager`가 `Awake`에서 검사한다"는 "`Awake`에서 `AttendanceRewards`를 만들어 검사한다"로 읽는다.
   - 테스트에서 줄을 만들기 위해 이미 커밋된 `AttendanceRewardSpec`에 생성자를 더한다.
   - ADR-6의 매니저 로그인 확인은 이슈 2에서 넣는다.
-- ADR-11(팝업 Canvas, 이미 저장된 팝업 인스턴스 처리)은 시그니처와 상관없지만, 씬 배치 전에 정해야 한다.
+- ADR-11: 이미 놓인 `--- UI ---/UI_AttendancePopup` 인스턴스(Screen Space Overlay, Sorting Order 10)를 그대로 쓰고, HUD와 같은 Canvas Scaler를 덧붙인다(`prd.md` ADR-11).
+- 구현 중 바꾼 시그니처: 프리팹의 `Day` 글자는 넘치는 줄을 `Amount`로 보내도록 연결되어 있어(TMP Linked overflow) `Amount`에 직접 쓴 글자는 지워진다. 그래서 `UI_AttendanceSlot`은 `_amountText` 없이 `Day`에 "N일차\n+금액" 두 줄을 적고, 둘째 줄이 `Amount`에 나온다. 프리팹 설정은 바꾸지 않는다.
 
 ## 시그니처
 
@@ -49,8 +50,8 @@
 
 | 멤버 | 시그니처 | 실패하는 경우 |
 | --- | --- | --- |
-| 필드 | `[SerializeField] private TextMeshProUGUI _dayText`, `_amountText` / `[SerializeField] private Image _coinImage` | — |
-| 메서드 | `void SetReward(int day, Currency reward, Sprite icon)` | 검사하지 않는다. "N일차", "+금액"(`ToFormattedString`), 아이콘을 넣는다 |
+| 필드 | `[SerializeField] private TextMeshProUGUI _dayText` / `[SerializeField] private Image _coinImage` | — |
+| 메서드 | `void SetReward(int day, Currency reward, Sprite icon)` | 검사하지 않는다. `Day`에 "N일차\n+금액"(`ToFormattedString`)을 적어 둘째 줄이 `Amount`에 나오게 하고, 아이콘을 넣는다 |
 
 #### `Assets/02.Scripts/UI/Attendance/UI_AttendancePopup.cs` (새로 만듦)
 
@@ -124,9 +125,9 @@
 
 ## Play로 확인
 
-- [ ] Given `GameScene`에 들어와 팝업이 닫혀 있을 때, When HUD의 `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 나타난다.
-- [ ] Given 팝업이 열려 있을 때, When `CloseButton`을 누르면, Then 팝업이 사라진다.
-- [ ] Given 팝업이 열려 있을 때, Then 1~7칸의 `Day`는 "N일차", `Amount`는 "+금액"(테이블 값)이고, `Coin` 아이콘은 골드 칸이면 골드, 젬 칸이면 젬 아이콘이다. 프리팹에 적혀 있던 100 골드·5 젬은 보이지 않는다.
-- [ ] Given 1080×2400 세로 화면에서, When 팝업을 열면, Then 팝업이 HUD 위에 그려지고 화면 밖으로 잘리지 않는다.
-- [ ] Given 보상 테이블이 7줄이 아니거나 금액이 0 이하일 때, When Play를 시작하면, Then `AttendanceManager.Awake`가 예외를 던지고 Console에 이유가 나온다.
-- [ ] Given 코드를 바꾼 뒤, When Unity가 컴파일하면, Then Console에 컴파일 오류가 없다.
+- [x] Given `GameScene`에 들어와 팝업이 닫혀 있을 때, When HUD의 `AttendanceButton`을 누르면, Then `UI_AttendancePopup`이 나타난다.
+- [x] Given 팝업이 열려 있을 때, When `CloseButton`을 누르면, Then 팝업이 사라진다.
+- [x] Given 팝업이 열려 있을 때, Then 1~7칸의 `Day`는 "N일차", `Amount`는 "+금액"(테이블 값)이고, `Coin` 아이콘은 골드 칸이면 골드, 젬 칸이면 젬 아이콘이다. 프리팹에 적혀 있던 100 골드·5 젬은 보이지 않는다.
+- [x] Given 1080×2400 세로 화면에서, When 팝업을 열면, Then 팝업이 HUD 위에 그려지고 화면 밖으로 잘리지 않는다.
+- [x] Given 보상 테이블이 7줄이 아니거나 금액이 0 이하일 때, When Play를 시작하면, Then `AttendanceManager.Awake`가 예외를 던지고 Console에 이유가 나온다.
+- [x] Given 코드를 바꾼 뒤, When Unity가 컴파일하면, Then Console에 컴파일 오류가 없다.
