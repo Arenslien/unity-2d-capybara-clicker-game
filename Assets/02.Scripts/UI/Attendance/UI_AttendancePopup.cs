@@ -12,16 +12,34 @@ public class UI_AttendancePopup : MonoBehaviour
 
     private void Start()
     {
-        throw new NotImplementedException();
+        // 칸이 사이클 일수만큼 연결되어 있어야 한다
+        if (_slots == null || _slots.Length != Attendance.CycleDays)
+        {
+            throw new InvalidOperationException($"{nameof(UI_AttendancePopup)}에는 칸이 {Attendance.CycleDays}개 연결되어야 합니다: {(_slots == null ? 0 : _slots.Length)}개");
+        }
+
+        // 칸마다 그 일차의 보상과 재화 아이콘을 채운다
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            int day = i + 1;
+            Currency reward = AttendanceManager.Instance.GetReward(day);
+            Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
+            _slots[i].SetReward(day, reward, icon);
+        }
+
+        // 닫기 버튼을 연결한다
+        _closeButton.onClick.AddListener(Close);
     }
 
     public void Open()
     {
-        throw new NotImplementedException();
+        // 팝업을 켠다(처음 켜질 때 Start에서 칸을 채운다)
+        gameObject.SetActive(true);
     }
 
     public void Close()
     {
-        throw new NotImplementedException();
+        // 팝업을 끈다
+        gameObject.SetActive(false);
     }
 }
