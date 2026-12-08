@@ -70,7 +70,7 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
 - **Context**: 출석 규칙은 모두 "오늘 KST 날짜"를 기준으로 판정한다. 엔티티가 `DateTime.UtcNow`를 직접 읽으면 EditMode 테스트에서 날짜를 정할 수 없고, 나중에 서버 시간으로 바꿀 때 고칠 곳이 흩어진다. ADR-6에서 업그레이드와 같은 모양(엔티티·매니저·저장소)을 골랐으므로 시계도 그 계층 규칙 안에 자리를 정해야 한다.
 - **Decision**:
   - `IClock`(`DateTime UtcNow`)은 `4.Domain`에, 기기 시계 구현 `SystemClock`은 `5.Repository`에 둔다.
-  - `AttendanceManager`가 저장소처럼 `SystemClock`을 직접 `new`로 만들고, 필드 타입은 `IClock`으로 둔다(outgame 규칙의 저장소 예외와 같은 방식).
+  - `AttendanceManager.Awake`가 저장소처럼 `SystemClock`을 직접 `new`로 만들어 `Initialize(AttendanceRewards rewards, IAttendanceRepository repository, IClock clock)`에 넘기고, 필드 타입은 `IClock`으로 둔다(outgame 규칙의 저장소 예외와 같은 방식). 테스트는 `Initialize`에 가짜 시계를 넘긴다(이슈 2에서 더함, 2026-12-08).
   - UTC → KST 날짜 변환과 다음 자정까지 남은 시간은 `KstCalendar`(`4.Domain`, 정적 클래스)가 계산한다. KST는 일광 절약 시간이 없으므로 고정 +9시간으로 계산한다.
   - `Attendance` 엔티티는 시계를 모르고, 매니저가 계산한 `today`(KST 날짜)를 매개변수로 받는다.
 - **Alternatives**:
@@ -78,7 +78,8 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
   - `TimeZoneInfo`로 한국 시간대 찾기: 플랫폼마다 시간대 ID가 달라(Windows `Korea Standard Time`, 그 밖 `Asia/Seoul`) 실패할 수 있고, 고정 오프셋으로 충분해 고르지 않았다.
 - **Consequences**:
   - 좋은 점: 엔티티와 `KstCalendar`는 임의의 날짜로 EditMode 테스트를 할 수 있다(13개 테스트 통과). 서버 시계로 바꿀 때 `IClock` 구현 하나만 교체하면 날짜 기준이 바뀐다.
-  - 단점: 매니저가 `SystemClock`을 직접 만들기 때문에 매니저 자체는 가짜 시계로 테스트할 수 없다. 매니저 동작은 Play로 확인한다.
+  - 좋은 점: 매니저도 `Initialize`에 가짜 시계·가짜 저장소를 넘겨 EditMode 테스트를 할 수 있다(`AttendanceManagerTests`, `ClaimAttendanceRewardUseCaseTests`).
+  - 단점: `Awake`가 만드는 실제 시계(`SystemClock`)와 로그인 확인 경로는 EditMode에서 부를 수 없어 Play로 확인한다.
   - 단점: `SystemClock`은 저장소가 아닌데 `5.Repository`에 있다. "바깥 세계에 닿는 구현"이라는 뜻으로 넓혀 둔 자리다.
 
 ### ADR-3. 7일 기간제 사이클과 접속일 기준 사이클 시작
@@ -118,14 +119,16 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
   | | | `IAttendanceRepository` | 저장소 인터페이스(ADR-10) |
   | | | `AttendanceRewardSpec`, `AttendanceRewardTableSO` | 보상 기획 값(ADR-9) |
   | 5.Repository | `Outgame/Attendance/5.Repository/` | `PlayerPrefsAttendanceRepository`, `SystemClock` | 저장소와 시계 구현 |
-  | 3.Manager | `Outgame/Attendance/3.Manager/` | `AttendanceManager` | `SingletonBehaviour<AttendanceManager>`. 엔티티를 유일하게 들고, `Awake`에서 테이블 검증·로그인 확인·불러오기를 하고, 상태를 바꾼 뒤 저장하고 알린다 |
+  | 3.Manager | `Outgame/Attendance/3.Manager/` | `AttendanceManager` | `SingletonBehaviour<AttendanceManager>`. 엔티티를 유일하게 들고, `Awake`에서 테이블 검증·로그인 확인 뒤 저장소·시계를 만들어 `Initialize`로 불러오기를 하고, 상태를 바꾼 뒤 저장하고 알린다 |
   | 2.UseCase | `Outgame/Attendance/2.UseCase/` | `ClaimAttendanceRewardUseCase` | `CanExecute`로 오늘 받을 수 있는지 확인 → `AttendanceManager.TryClaim` → 성공하면 `CurrencyManager.Add(보상)`. 앞 단계가 실패하면 다음 단계를 부르지 않는다 |
   | 1.Presentation | `Assets/02.Scripts/UI/Attendance/` | `UI_AttendancePopup`, `UI_AttendanceSlot`, `UI_AttendanceButton` | 팝업 전체, 칸 하나, HUD 버튼(`RedDot`·팝업 열기·자동 팝업) |
   | 기획 값 | `Assets/08.Data/` | `AttendanceRewardTable.asset` | 7일 보상 테이블 |
   | 테스트 | `Assets/02.Scripts/Tests/Editor/` | `AttendanceTests` | 엔티티와 `KstCalendar` EditMode 테스트 |
+  | | | `AttendanceManagerTests`, `ClaimAttendanceRewardUseCaseTests`, `PlayerPrefsAttendanceRepositoryTests` | 매니저(`Initialize`·`TryClaim`·`RefreshDate`), 유스케이스, 저장소 EditMode 테스트 |
+  | | | `AttendanceTestDoubles` | 가짜 시계 `FakeClock`, 가짜 저장소 `FakeAttendanceRepository` |
 
   - 매니저가 내는 이벤트: `event Action<IReadOnlyAttendance> OnAttendanceChanged`(수령, 사이클 시작 등 상태가 바뀌면. `OnUpgradeChanged`와 같은 모양), `event Action OnDayChanged`(실행 중 KST 날짜가 바뀌면, ADR-7).
-  - 매니저가 내놓는 읽기: `IReadOnlyAttendance Get()`, `bool CanClaimToday`, `Currency GetReward(int day)`. 바꾸는 메서드는 `bool TryClaim()` 하나다.
+  - 매니저가 내놓는 읽기: `IReadOnlyAttendance Get()`, `bool CanClaimToday`, `Currency GetReward(int day)`. 바꾸는 메서드는 수령 `bool TryClaim()`과 날짜 재계산 `bool RefreshDate()`(ADR-7)이고, `void Initialize(...)`는 `Awake`와 테스트가 부르는 초기화다.
   - 매니저끼리는 부르지 않는다. 출석과 재화를 함께 바꾸는 일은 유스케이스만 한다.
   - 이미 커밋된 `2b0790b`(도메인·테스트)와 `0751aaa`(저장소·시계)는 이 구조에 맞으므로 그대로 쓴다. `IReadOnlyAttendance`는 아직 없으므로 추가한다.
 - **Alternatives**:
@@ -135,7 +138,7 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
   - 좋은 점: 업그레이드와 같은 모양이라 파일 위치와 이름만 보고도 역할을 알 수 있고, 같은 관점으로 검수할 수 있다.
   - 좋은 점: 출석 규칙이 엔티티 하나에 모여 EditMode 테스트로 날짜별 경우를 모두 확인할 수 있다.
   - 좋은 점: 이미 커밋된 도메인·저장소·테스트를 그대로 쓴다.
-  - 단점: 매니저(MonoBehaviour)의 동작(자정 타이머, 앱 복귀 때 이벤트를 한 번 내는 것, 자동 팝업)은 EditMode 테스트로 확인할 수 없고 Play로 확인한다.
+  - 단점: 매니저의 상태 처리(`Initialize`, `TryClaim`, `RefreshDate`)는 `Initialize` 주입으로 EditMode 테스트를 하지만, Unity 콜백에 묶인 동작(자정 타이머 코루틴, `OnApplicationFocus`·`OnApplicationPause` 연결, `Awake`의 로그인 확인)과 UI(자동 팝업, `RedDot`)는 Play로 확인한다.
   - 단점: 엔티티가 바뀌는 객체라 매니저가 바꿀 때마다 저장을 직접 불러야 한다. 저장을 빠뜨리면 상태와 저장 값이 어긋난다.
   - 단점: 수령 기록과 재화 지급이 한 묶음(트랜잭션)이 아니다. 출석은 저장됐는데 재화 지급 중 예외가 나면 보상을 잃는다(업그레이드 구매의 "재화 차감 후 레벨업"과 같은 한계).
   - 단점: outgame 규칙의 "엔티티는 식별자로 같음을 비교한다"를 따르지 않는다. 출석은 계정당 하나라 식별자가 없기 때문이다.
@@ -146,16 +149,17 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
 - **Context**: 실시간 반영은 질의응답에서 정했다(`spec-fixed.md` 4장). ADR-6에서 상태를 매니저가 들고 이벤트로 알리는 구조를 골랐으므로, 날짜가 바뀐 것을 누가 감지하고 어떻게 알릴지를 그 구조 안에서 정해야 한다. 모바일에서는 앱 복귀 때 `OnApplicationFocus`와 `OnApplicationPause`가 함께 불릴 수 있다.
 - **Decision**:
   - `AttendanceManager`가 감지한다. `KstCalendar.UntilNextMidnight`만큼 기다리는 코루틴(`WaitForSecondsRealtime`)과 앱 복귀(`OnApplicationFocus(true)`, `OnApplicationPause(false)`) 때 오늘 KST 날짜를 다시 계산한다.
-  - 들고 있던 날짜와 같으면 아무것도 하지 않는다. 다르면 날짜를 바꾸고, `TryStartNewCycle`로 사이클을 처리해 저장한 뒤 `OnDayChanged`를 한 번 내고, `OnAttendanceChanged`도 낸다. 그리고 다음 자정 타이머를 다시 건다. 날짜 비교로 막으므로 앱 복귀 때 두 콜백이 모두 불려도 이벤트는 한 번만 나간다.
+  - 날짜 재계산은 `bool RefreshDate()` 하나에 모은다. 들고 있던 날짜와 같으면 아무것도 하지 않고 `false`다. 다르면 날짜를 바꾸고, `TryStartNewCycle`이 `true`일 때만 저장한 뒤 `OnDayChanged`를 한 번 내고, `OnAttendanceChanged`도 내고 `true`를 돌려준다. `true`면 다음 자정 타이머를 다시 건다. 날짜 비교로 막으므로 앱 복귀 때 두 콜백이 모두 불려도 이벤트는 한 번만 나간다.
   - `UI_AttendanceButton`이 `OnDayChanged`를 구독해 받을 수 있으면 팝업을 연다. `RedDot`은 `OnAttendanceChanged`로 갱신한다.
-  - 이 동작은 EditMode 테스트가 아니라 Play로 확인한다.
+  - `RefreshDate`는 가짜 시계로 EditMode 테스트를 한다(이슈 5). 자정 타이머 코루틴, 앱 복귀 콜백 연결, 자동 팝업은 Play로 확인한다.
 - **Alternatives**:
   - `Update`에서 매 프레임 또는 1초마다 날짜 확인: 구현은 단순하지만 대부분의 프레임이 헛일이고, UI를 매 프레임 갱신하지 않는다는 규칙의 취지와 어긋나 고르지 않았다.
   - 씬에 들어올 때만 반영: 질의응답에서 실시간 반영을 골라 제외했다.
 - **Consequences**:
   - 좋은 점: 날짜 변경 처리가 매니저 한 곳에 모이고, UI는 이벤트만 구독한다.
   - 좋은 점: 날짜 비교 한 줄로 중복 이벤트를 막는다.
-  - 단점: EditMode로 확인할 수 없고, Play에서 확인하려면 실제 자정을 기다리거나 OS 시계를 바꿔야 한다. 매니저가 `SystemClock`을 직접 만들어 가짜 시계를 넣을 수 없기 때문이다(ADR-2).
+  - 좋은 점: 날짜가 바뀌는 경우(자정 직전·직후, 며칠 건너뜀, 사이클 끝, 연속 호출)를 `RefreshDate` EditMode 테스트로 확인한다.
+  - 단점: 타이머와 앱 복귀 연결은 Play에서 확인해야 하고, 실제 자정을 기다리거나 OS 시계를 바꿔야 한다. Play에서는 `Awake`가 `SystemClock`을 만들어 가짜 시계를 넣을 수 없기 때문이다(ADR-2).
   - 단점: 기기가 잠들면 코루틴 타이머가 멈출 수 있다. 앱 복귀 확인으로 메우지만, 복귀 콜백이 오지 않는 환경(예: 에디터에서 포커스만 잃는 경우)에서는 늦게 반영될 수 있다.
 
 ### ADR-8. 시계 조작에 대응하지 않음
@@ -201,20 +205,23 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
   - 단점: 세 키를 따로 쓰므로 한 묶음 저장이 보장되지 않는다. `PlayerPrefs.Save()` 전에 앱이 비정상 종료되면 일부만 남을 수 있다. 이때는 엔티티 검증에 걸려 새 사이클로 시작하므로 진행도를 잃을 수 있다.
   - 단점: 저장 형식의 버전 정보가 없어, 나중에 형식을 바꾸면 이전 값 처리를 따로 만들어야 한다.
 
-### ADR-11. 팝업 Canvas를 화면 공간으로 덮어쓰기
+### ADR-11. 팝업을 HUD 아래 중첩 Canvas로 두기
 
-- **Context**: ADR-6의 구조 선택으로 정해지지 않는 씬 배치 결정이다. 프리팹 원본 Canvas는 World Space이고 Canvas Scaler가 없다. HUD는 Screen Space Overlay이고 Canvas Scaler(Scale With Screen Size, 1080×2400, Match 0.5)가 있다. `GameScene`에는 이미 `--- UI ---/UI_AttendancePopup` 인스턴스가 비활성으로 놓여 있고, Canvas를 Screen Space Overlay·Sorting Order 10으로 덮어써 두었다. 확정 스펙 5장은 팝업을 `--- UI ---` 아래에 두고 화면 공간 Canvas로 덮어쓴다고 정했다.
-- **Decision**: 이미 놓인 인스턴스를 그대로 쓴다.
-  - `--- UI ---/UI_AttendancePopup`(비활성)의 Canvas는 Screen Space Overlay, Sorting Order 10(HUD 0보다 위)으로 덮어쓴 값을 유지한다.
-  - 인스턴스에 Canvas Scaler를 덧붙이고 HUD와 같은 값(Scale With Screen Size, 1080×2400, Match Width Or Height 0.5, Reference PPU 100)으로 맞춘다.
-  - 프리팹 원본은 고치지 않는다(씬 인스턴스의 덮어쓰기와 컴포넌트 추가로만 바꾼다).
+- **Context**: ADR-6의 구조 선택으로 정해지지 않는 씬 배치 결정이다. 프리팹 원본 Canvas는 World Space이고 Canvas Scaler가 없다. HUD는 Screen Space Overlay이고 Canvas Scaler(Scale With Screen Size, 1080×2400, Match 0.5)가 있다. 처음에는 `--- UI ---/UI_AttendancePopup` 인스턴스를 독립 Canvas(Screen Space Overlay, Sorting Order 10)로 덮어쓰고 HUD와 같은 Canvas Scaler를 덧붙였다(이슈 1). 화면 연결 단계(2026-12-08)에서 팝업을 HUD 아래로 옮겼다.
+- **Decision**: 팝업을 `--- UI ---/HUD/UI_AttendancePopup`(비활성)에 HUD의 중첩 Canvas로 둔다.
+  - HUD의 마지막 자식으로 두어 TopBar·Panel보다 위에 그린다. 중첩 Canvas는 Override Sorting이 꺼져 있어 Sorting Order 10은 쓰이지 않고 형제 순서로 그린다.
+  - RectTransform은 화면 전체로 늘린다(anchor 0~1, size 0, scale 1). 독립 Canvas일 때는 Unity가 크기를 화면에 맞춰 주지만, 중첩 Canvas에서는 저장된 값(0)이 그대로 쓰여 팝업이 보이지 않기 때문이다.
+  - 크기 비율은 HUD의 Canvas Scaler(1080×2400, Match 0.5)를 따른다. 인스턴스에 붙어 있는 Canvas Scaler는 중첩 Canvas에서 효과가 없으므로 값에 기대지 않는다.
+  - 프리팹 원본은 고치지 않는다(씬 인스턴스의 덮어쓰기로만 바꾼다).
 - **Alternatives**:
-  - HUD 아래 중첩 Canvas로 두기: HUD의 Canvas Scaler를 물려받아 Scaler를 따로 붙이지 않아도 된다는 장점이 있다. 하지만 확정 스펙의 "`--- UI ---` 아래" 배치와 어긋나고, HUD 안 레이아웃(TopBar, Panel)에 팝업이 섞여 고르지 않았다.
-  - 인스턴스를 지우고 프리팹을 새로 배치하기: 깨끗하게 다시 시작할 수 있지만, 이미 해 둔 덮어쓰기를 다시 해야 할 뿐 얻는 것이 없어 고르지 않았다.
+  - `--- UI ---` 아래 독립 Canvas로 두기(처음 결정): 확정 스펙 5장의 "`--- UI ---` 아래" 배치와 맞고 HUD 레이아웃과 섞이지 않는다는 장점이 있다. 하지만 Canvas Scaler 값을 HUD와 두 곳에서 따로 들어야 하고, 사람이 화면 연결 단계에서 HUD 아래 배치를 골라 바꿨다.
+  - 인스턴스를 지우고 프리팹을 새로 배치하기: 깨끗하게 다시 시작할 수 있지만, 이미 해 둔 덮어쓰기와 필드 연결을 다시 해야 할 뿐 얻는 것이 없어 고르지 않았다.
 - **Consequences**:
-  - 좋은 점: 팝업이 HUD 위에 그려지고, HUD와 같은 기준 해상도로 늘고 줄어 1080×2400 세로 화면에서 잘리지 않는다(이슈 1 Play로 확인).
-  - 좋은 점: 프리팹 원본을 그대로 두어 제공 에셋을 바꾸지 않는다.
-  - 단점: Canvas Scaler 값을 HUD와 두 곳에서 따로 들고 있어, HUD 기준 해상도를 바꾸면 팝업도 함께 바꿔야 한다.
+  - 좋은 점: HUD와 같은 Canvas Scaler 하나로 늘고 줄어, HUD 기준 해상도를 바꾸면 팝업도 함께 바뀐다.
+  - 좋은 점: 팝업이 HUD 위에 그려지고 1080×2400 세로 화면에서 잘리지 않는다(화면 연결 단계에서 Play로 확인).
+  - 단점: 확정 스펙 5장(`spec-fixed.md`)의 "팝업은 `--- UI ---` 아래" 문장과 어긋난다. 이 PRD가 우선한다.
+  - 단점: HUD에 다른 자식을 더할 때 팝업이 마지막 자식으로 남아 있어야 위에 그려진다.
+  - 단점: 인스턴스에 효과 없는 Canvas Scaler와 Sorting Order 값이 남아 있어 처음 보는 사람이 헷갈릴 수 있다.
   - 단점: 설정이 씬 인스턴스에만 있어, 다른 씬에 팝업을 놓으면 같은 덮어쓰기를 다시 해야 한다.
 
 ---

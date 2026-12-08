@@ -115,7 +115,7 @@ EditMode 테스트
 - Given 끝난 사이클에서, When 10일에 접속만 하고 12일에 받으면, Then 사이클 시작일은 10일이고 16일까지 이어진다(기존 테스트로 충족).
 - Given 1일부터 7일까지 매일 받았을 때, When 8일에 접속하면, Then 받은 칸 0인 새 사이클이 된다(기존 테스트로 충족).
 
-Play로 확인 (OS 날짜를 바꿔 확인한다. 매니저가 `SystemClock`을 직접 만들어 가짜 시계를 넣을 수 없다)
+Play로 확인 (OS 날짜를 바꿔 확인한다. 매니저 로직은 `Initialize`에 가짜 시계를 넣어 EditMode로 확인하지만, Play에서는 `Awake`가 `SystemClock`을 만든다)
 
 - Given 오늘 1일차를 받은 계정에서, When OS 날짜를 다음 날로 바꾸고 Play로 들어오면, Then 팝업이 자동으로 뜨고 2칸에 `Highlight`가 켜지며, 받으면 2일차 보상(젬 20)이 더해진다.
 - Given 1일차만 받은 계정에서, When OS 날짜를 사이클 시작일로부터 7일 뒤(8일째)로 바꾸고 Play로 들어오면, Then 모든 칸의 `Check`가 꺼지고 1칸에 `Highlight`가 켜진다.
