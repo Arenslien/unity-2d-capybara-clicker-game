@@ -203,10 +203,19 @@ ADR 형식으로 기록한다. 각 항목은 Context / Decision / Alternatives /
 
 ### ADR-11. 팝업 Canvas를 화면 공간으로 덮어쓰기
 
-- **Context**: TODO — ADR-6의 구조 선택으로 정해지지 않는 씬 배치 결정이다. 또 `GameScene`에 이미 `--- UI ---/UI_AttendancePopup` 인스턴스가 저장되어 있어, 이 인스턴스를 그대로 쓸지 새로 배치할지 아직 정하지 않았다. 확인한 사실만 적어 둔다: 프리팹 원본 Canvas는 World Space이고 Canvas Scaler가 없다. HUD는 Screen Space Overlay이고 Canvas Scaler(1080×2400)가 있다.
-- **Decision**: TODO — 위 인스턴스 처리 방식을 정한 뒤 작성한다.
-- **Alternatives**: TODO — 후보는 HUD 아래 중첩 Canvas로 두기, `--- UI ---` 아래에서 Canvas를 화면 공간으로 덮어쓰고 Canvas Scaler를 붙이기다. 비교는 위 결정과 함께 작성한다.
-- **Consequences**: TODO — 위와 같음
+- **Context**: ADR-6의 구조 선택으로 정해지지 않는 씬 배치 결정이다. 프리팹 원본 Canvas는 World Space이고 Canvas Scaler가 없다. HUD는 Screen Space Overlay이고 Canvas Scaler(Scale With Screen Size, 1080×2400, Match 0.5)가 있다. `GameScene`에는 이미 `--- UI ---/UI_AttendancePopup` 인스턴스가 비활성으로 놓여 있고, Canvas를 Screen Space Overlay·Sorting Order 10으로 덮어써 두었다. 확정 스펙 5장은 팝업을 `--- UI ---` 아래에 두고 화면 공간 Canvas로 덮어쓴다고 정했다.
+- **Decision**: 이미 놓인 인스턴스를 그대로 쓴다.
+  - `--- UI ---/UI_AttendancePopup`(비활성)의 Canvas는 Screen Space Overlay, Sorting Order 10(HUD 0보다 위)으로 덮어쓴 값을 유지한다.
+  - 인스턴스에 Canvas Scaler를 덧붙이고 HUD와 같은 값(Scale With Screen Size, 1080×2400, Match Width Or Height 0.5, Reference PPU 100)으로 맞춘다.
+  - 프리팹 원본은 고치지 않는다(씬 인스턴스의 덮어쓰기와 컴포넌트 추가로만 바꾼다).
+- **Alternatives**:
+  - HUD 아래 중첩 Canvas로 두기: HUD의 Canvas Scaler를 물려받아 Scaler를 따로 붙이지 않아도 된다는 장점이 있다. 하지만 확정 스펙의 "`--- UI ---` 아래" 배치와 어긋나고, HUD 안 레이아웃(TopBar, Panel)에 팝업이 섞여 고르지 않았다.
+  - 인스턴스를 지우고 프리팹을 새로 배치하기: 깨끗하게 다시 시작할 수 있지만, 이미 해 둔 덮어쓰기를 다시 해야 할 뿐 얻는 것이 없어 고르지 않았다.
+- **Consequences**:
+  - 좋은 점: 팝업이 HUD 위에 그려지고, HUD와 같은 기준 해상도로 늘고 줄어 1080×2400 세로 화면에서 잘리지 않는다(이슈 1 Play로 확인).
+  - 좋은 점: 프리팹 원본을 그대로 두어 제공 에셋을 바꾸지 않는다.
+  - 단점: Canvas Scaler 값을 HUD와 두 곳에서 따로 들고 있어, HUD 기준 해상도를 바꾸면 팝업도 함께 바꿔야 한다.
+  - 단점: 설정이 씬 인스턴스에만 있어, 다른 씬에 팝업을 놓으면 같은 덮어쓰기를 다시 해야 한다.
 
 ---
 
