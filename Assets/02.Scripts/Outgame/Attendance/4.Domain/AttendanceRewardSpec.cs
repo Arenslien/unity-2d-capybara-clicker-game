@@ -19,6 +19,8 @@ public class AttendanceRewardSpec
 
     public AttendanceRewardSpec(CurrencyType currencyType, double amount)
     {
-        throw new NotImplementedException();
+        // 값은 검사하지 않고 그대로 담는다(검사는 AttendanceRewards가 맡는다)
+        _currencyType = currencyType;
+        _amount = amount;
     }
 }

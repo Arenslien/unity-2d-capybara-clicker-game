@@ -85,32 +85,32 @@
 
 ### 정상
 
-- [ ] [정상] `AttendanceRewardSpec` 생성자 — `(Gem, 10)`으로 만들면 `CurrencyType`은 `Gem`, `Amount`는 10이다
-- [ ] [정상] `AttendanceRewards` 생성자 — 기획 테이블 일곱 줄이면 예외 없이 만들어진다
-- [ ] [정상] `AttendanceRewards.GetReward` — 기획 테이블에서 2일차면 `Currency(Gem, 20)`을 돌려준다
-- [ ] [정상] `AttendanceRewards.GetReward` — 기획 테이블에서 3일차면 `Currency(Gold, 10000)`을 돌려준다(골드 줄도 종류와 금액이 그대로 나온다)
+- [x] [정상] `AttendanceRewardSpec` 생성자 — `(Gem, 10)`으로 만들면 `CurrencyType`은 `Gem`, `Amount`는 10이다
+- [x] [정상] `AttendanceRewards` 생성자 — 기획 테이블 일곱 줄이면 예외 없이 만들어진다
+- [x] [정상] `AttendanceRewards.GetReward` — 기획 테이블에서 2일차면 `Currency(Gem, 20)`을 돌려준다
+- [x] [정상] `AttendanceRewards.GetReward` — 기획 테이블에서 3일차면 `Currency(Gold, 10000)`을 돌려준다(골드 줄도 종류와 금액이 그대로 나온다)
 
 ### 경계
 
-- [ ] [경계] `AttendanceRewards.GetReward` — 기획 테이블에서 1일차(첫 칸)면 `Currency(Gem, 10)`을 돌려준다
-- [ ] [경계] `AttendanceRewards.GetReward` — 기획 테이블에서 7일차(마지막 칸)면 `Currency(Gem, 50)`을 돌려준다
-- [ ] [경계] `AttendanceRewards.GetReward` — 0일차면 `ArgumentOutOfRangeException`을 던진다
-- [ ] [경계] `AttendanceRewards.GetReward` — 8일차면 `ArgumentOutOfRangeException`을 던진다
-- [ ] [경계] `AttendanceRewards` 생성자 — 6줄이면 `ArgumentException`을 던진다
-- [ ] [경계] `AttendanceRewards` 생성자 — 8줄이면 `ArgumentException`을 던진다
-- [ ] [경계] `AttendanceRewards` 생성자 — 7줄 가운데 한 줄의 금액이 0이면 `ArgumentException`을 던진다
-- [ ] [경계] `AttendanceRewards` 생성자 — 7줄이 모두 골드 1이면 예외 없이 만들어진다(재화 한 종류만, 가장 작은 정수 금액도 허용)
+- [x] [경계] `AttendanceRewards.GetReward` — 기획 테이블에서 1일차(첫 칸)면 `Currency(Gem, 10)`을 돌려준다
+- [x] [경계] `AttendanceRewards.GetReward` — 기획 테이블에서 7일차(마지막 칸)면 `Currency(Gem, 50)`을 돌려준다
+- [x] [경계] `AttendanceRewards.GetReward` — 0일차면 `ArgumentOutOfRangeException`을 던진다
+- [x] [경계] `AttendanceRewards.GetReward` — 8일차면 `ArgumentOutOfRangeException`을 던진다
+- [x] [경계] `AttendanceRewards` 생성자 — 6줄이면 `ArgumentException`을 던진다
+- [x] [경계] `AttendanceRewards` 생성자 — 8줄이면 `ArgumentException`을 던진다
+- [x] [경계] `AttendanceRewards` 생성자 — 7줄 가운데 한 줄의 금액이 0이면 `ArgumentException`을 던진다
+- [x] [경계] `AttendanceRewards` 생성자 — 7줄이 모두 골드 1이면 예외 없이 만들어진다(재화 한 종류만, 가장 작은 정수 금액도 허용)
 
 ### 예외
 
-- [ ] [예외] `AttendanceRewards` 생성자 — `specs`가 null이면 `ArgumentNullException`을 던진다
-- [ ] [예외] `AttendanceRewards` 생성자 — 빈 목록이면 `ArgumentException`을 던진다
-- [ ] [예외] `AttendanceRewards` 생성자 — 3일차 줄이 null이면 `ArgumentException`을 던지고 메시지에 "3일차"가 있다
-- [ ] [예외] `AttendanceRewards` 생성자 — 4일차 재화가 `Ruby`면 `ArgumentException`을 던지고 메시지에 "4일차"가 있다
-- [ ] [예외] `AttendanceRewards` 생성자 — 재화가 `CurrencyType.Count`인 줄이 있으면 `ArgumentException`을 던진다
-- [ ] [예외] `AttendanceRewards` 생성자 — 금액이 -10인 줄이 있으면 `ArgumentException`을 던진다
-- [ ] [예외] `AttendanceRewards` 생성자 — 금액이 `double.NaN`인 줄이 있으면 `ArgumentException`을 던진다
-- [ ] [예외] `AttendanceRewards` 생성자 — 금액이 `double.PositiveInfinity`인 줄이 있으면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — `specs`가 null이면 `ArgumentNullException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — 빈 목록이면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — 3일차 줄이 null이면 `ArgumentException`을 던지고 메시지에 "3일차"가 있다
+- [x] [예외] `AttendanceRewards` 생성자 — 4일차 재화가 `Ruby`면 `ArgumentException`을 던지고 메시지에 "4일차"가 있다
+- [x] [예외] `AttendanceRewards` 생성자 — 재화가 `CurrencyType.Count`인 줄이 있으면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — 금액이 -10인 줄이 있으면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — 금액이 `double.NaN`인 줄이 있으면 `ArgumentException`을 던진다
+- [x] [예외] `AttendanceRewards` 생성자 — 금액이 `double.PositiveInfinity`인 줄이 있으면 `ArgumentException`을 던진다
 
 ### 완료 조건 대조
 
