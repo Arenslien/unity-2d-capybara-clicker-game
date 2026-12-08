@@ -255,7 +255,220 @@ public class AttendanceManagerTests
         Assert.That(_repository.SaveCount, Is.EqualTo(0));
     }
 
+    [Test]
+    public void 같은_사이클에서_날짜가_바뀌어_RefreshDate를_부르면_true이고_사이클은_그대로이며_Save_없이_이벤트가_한_번씩_나간다()
+    {
+        // 준비: 사이클 1일·1칸·마지막 1일을 시계 1일에 초기화하고 이벤트 횟수를 센다.
+        InitializeManager(new Attendance(Day(1), 1, Day(1)), ClockOn(1));
+        int dayChangedCount = 0;
+        int attendanceChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+        _manager.OnAttendanceChanged += _ => attendanceChangedCount++;
+
+        // 실행: 시계를 2일(같은 사이클)로 옮기고 부른다.
+        _clock.UtcNow = Day(2);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 사이클은 그대로이며 오늘 받을 수 있고 Save는 없고 이벤트는 한 번씩이다.
+        Assert.That(changed, Is.True);
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(1));
+        Assert.That(_manager.Get().LastClaimDate, Is.EqualTo(Day(1)));
+        Assert.That(_manager.CanClaimToday, Is.True);
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+        Assert.That(dayChangedCount, Is.EqualTo(1));
+        Assert.That(attendanceChangedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 끝난_사이클이_8일에_새_사이클로_바뀌면_RefreshDate는_true이고_Save_한_번에_새_상태를_알린다()
+    {
+        // 준비: 사이클 1일·6칸·마지막 6일을 시계 7일에 초기화하고 알림으로 넘어온 상태를 적는다.
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(7));
+        var received = new List<(DateTime CycleStartDate, int ClaimedCount)>();
+        _manager.OnAttendanceChanged += state => received.Add((state.CycleStartDate, state.ClaimedCount));
+
+        // 실행: 시계를 8일(사이클이 끝난 첫날)로 옮기고 부른다.
+        _clock.UtcNow = Day(8);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 시작 8일·0칸·null이며 오늘 받을 수 있다.
+        Assert.That(changed, Is.True);
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(0));
+        Assert.That(_manager.Get().LastClaimDate, Is.Null);
+        Assert.That(_manager.CanClaimToday, Is.True);
+
+        // 확인: Save는 한 번이고 저장한 값은 시작 8일·0칸·null이다.
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+        Assert.That(_repository.Saved[0].CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(_repository.Saved[0].ClaimedCount, Is.EqualTo(0));
+        Assert.That(_repository.Saved[0].LastClaimDate, Is.Null);
+
+        // 확인: OnAttendanceChanged로 넘어온 상태는 시작 8일·0칸이다.
+        Assert.That(received.Count, Is.EqualTo(1));
+        Assert.That(received[0].CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(received[0].ClaimedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 날짜가_바뀌면_OnDayChanged_다음_OnAttendanceChanged_순서로_나가고_핸들러_시점에_Save는_이미_한_번_불렸다()
+    {
+        // 준비: 사이클 1일·6칸·마지막 6일을 시계 7일에 초기화하고 이벤트 순서와 핸들러 시점의 Save 횟수를 적는다.
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(7));
+        var order = new List<string>();
+        int saveCountInDayChanged = -1;
+        int saveCountInAttendanceChanged = -1;
+        _manager.OnDayChanged += () =>
+        {
+            order.Add("OnDayChanged");
+            saveCountInDayChanged = _repository.SaveCount;
+        };
+        _manager.OnAttendanceChanged += _ =>
+        {
+            order.Add("OnAttendanceChanged");
+            saveCountInAttendanceChanged = _repository.SaveCount;
+        };
+
+        // 실행: 시계를 8일로 옮기고 부른다.
+        _clock.UtcNow = Day(8);
+        _manager.RefreshDate();
+
+        // 확인: OnDayChanged 다음 OnAttendanceChanged 순서이고 두 핸들러 모두 Save가 이미 한 번 불린 뒤다.
+        Assert.That(order, Is.EqualTo(new[] { "OnDayChanged", "OnAttendanceChanged" }));
+        Assert.That(saveCountInDayChanged, Is.EqualTo(1));
+        Assert.That(saveCountInAttendanceChanged, Is.EqualTo(1));
+    }
+
     // ---- 경계 ----
+
+    [Test]
+    public void 같은_KST_날이면_RefreshDate는_false이고_Save와_이벤트가_없다()
+    {
+        // 준비: 사이클 1일·1칸·마지막 1일을 시계 1일(KST 09:00)에 초기화하고 이벤트 횟수를 센다.
+        InitializeManager(new Attendance(Day(1), 1, Day(1)), ClockOn(1));
+        int dayChangedCount = 0;
+        int attendanceChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+        _manager.OnAttendanceChanged += _ => attendanceChangedCount++;
+
+        // 실행: 시계를 같은 KST 날의 UTC 12-01 14:59:59.999(KST 23:59:59.999)로 옮기고 부른다.
+        _clock.UtcNow = new DateTime(2026, 12, 1, 14, 59, 59, 999);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: false이고 Save·이벤트는 한 번도 없으며 상태는 그대로다.
+        Assert.That(changed, Is.False);
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+        Assert.That(dayChangedCount, Is.EqualTo(0));
+        Assert.That(attendanceChangedCount, Is.EqualTo(0));
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(1));
+        Assert.That(_manager.Get().LastClaimDate, Is.EqualTo(Day(1)));
+    }
+
+    [Test]
+    public void KST_자정_직전에는_RefreshDate가_false이고_KST_자정에는_true이며_OnDayChanged가_한_번_나간다()
+    {
+        // 준비: 사이클 1일·1칸·마지막 1일을 UTC 12-01 14:59:59.999(KST 23:59:59.999)에 초기화하고 OnDayChanged 횟수를 센다.
+        InitializeManager(new Attendance(Day(1), 1, Day(1)), new FakeClock(new DateTime(2026, 12, 1, 14, 59, 59, 999)));
+        int dayChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+
+        // 실행·확인: 바로 부르면 false이고 이벤트는 없다.
+        Assert.That(_manager.RefreshDate(), Is.False);
+        Assert.That(dayChangedCount, Is.EqualTo(0));
+
+        // 실행: 시계를 UTC 12-01 15:00:00(KST 12-02 00:00)으로 옮기고 부른다.
+        _clock.UtcNow = new DateTime(2026, 12, 1, 15, 0, 0);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 OnDayChanged가 한 번 나가며 오늘 받을 수 있다.
+        Assert.That(changed, Is.True);
+        Assert.That(dayChangedCount, Is.EqualTo(1));
+        Assert.That(_manager.CanClaimToday, Is.True);
+    }
+
+    [Test]
+    public void 날짜가_바뀐_뒤_RefreshDate를_연이어_두_번_불러도_한_번만_반영한다()
+    {
+        // 준비: 사이클 1일·6칸·마지막 6일을 시계 7일에 초기화하고 이벤트 횟수를 센다.
+        InitializeManager(new Attendance(Day(1), 6, Day(6)), ClockOn(7));
+        int dayChangedCount = 0;
+        int attendanceChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+        _manager.OnAttendanceChanged += _ => attendanceChangedCount++;
+        _clock.UtcNow = Day(8);
+
+        // 실행: 첫 호출 뒤 Save 횟수를 적고 바로 한 번 더 부른다.
+        bool first = _manager.RefreshDate();
+        int saveCountAfterFirst = _repository.SaveCount;
+        bool second = _manager.RefreshDate();
+
+        // 확인: 첫째는 true, 둘째는 false이고 이벤트는 한 번씩이며 Save 횟수는 첫 호출 뒤와 같다.
+        Assert.That(first, Is.True);
+        Assert.That(second, Is.False);
+        Assert.That(dayChangedCount, Is.EqualTo(1));
+        Assert.That(attendanceChangedCount, Is.EqualTo(1));
+        Assert.That(_repository.SaveCount, Is.EqualTo(saveCountAfterFirst));
+    }
+
+    [Test]
+    public void 며칠을_건너뛰어_RefreshDate를_부르면_true이고_OnDayChanged는_한_번이며_새_사이클이_Save_한_번으로_저장된다()
+    {
+        // 준비: 사이클 1일·3칸·마지막 6일을 시계 2일에 초기화하고 OnDayChanged 횟수를 센다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(2));
+        int dayChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+
+        // 실행: 시계를 10일로 한 번에 옮기고 부른다.
+        _clock.UtcNow = Day(10);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 OnDayChanged는 한 번이며 시작 10일·0칸이고 Save는 한 번이다.
+        Assert.That(changed, Is.True);
+        Assert.That(dayChangedCount, Is.EqualTo(1));
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(10)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(0));
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 사이클_마지막_날인_7일로_RefreshDate하면_true이고_사이클을_유지하며_Save_없이_받을_수_있다()
+    {
+        // 준비: 사이클 1일·3칸·마지막 6일을 시계 6일에 초기화한다.
+        InitializeManager(new Attendance(Day(1), 3, Day(6)), ClockOn(6));
+
+        // 실행: 시계를 7일(사이클 마지막 날)로 옮기고 부른다.
+        _clock.UtcNow = Day(7);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 시작 1일·3칸·마지막 6일 그대로이며 Save는 없고 오늘 받을 수 있다.
+        Assert.That(changed, Is.True);
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(1)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(3));
+        Assert.That(_manager.Get().LastClaimDate, Is.EqualTo(Day(6)));
+        Assert.That(_repository.SaveCount, Is.EqualTo(0));
+        Assert.That(_manager.CanClaimToday, Is.True);
+    }
+
+    [Test]
+    public void 칸을_모두_받은_뒤_8일로_RefreshDate하면_새_사이클이_되고_받을_수_있으며_Save는_한_번이다()
+    {
+        // 준비: 사이클 1일·7칸·마지막 7일을 시계 7일에 초기화한다(칸을 모두 받아 오늘 받을 수 없다).
+        InitializeManager(new Attendance(Day(1), 7, Day(7)), ClockOn(7));
+        Assert.That(_manager.CanClaimToday, Is.False);
+
+        // 실행: 시계를 8일로 옮기고 부른다.
+        _clock.UtcNow = Day(8);
+        bool changed = _manager.RefreshDate();
+
+        // 확인: true이고 시작 8일·0칸이며 오늘 받을 수 있고 Save는 한 번이다.
+        Assert.That(changed, Is.True);
+        Assert.That(_manager.Get().CycleStartDate, Is.EqualTo(Day(8)));
+        Assert.That(_manager.Get().ClaimedCount, Is.EqualTo(0));
+        Assert.That(_manager.CanClaimToday, Is.True);
+        Assert.That(_repository.SaveCount, Is.EqualTo(1));
+    }
 
     [Test]
     public void 사이클_마지막_날인_7일에_초기화하면_사이클을_유지하고_Save는_없다()
@@ -403,6 +616,38 @@ public class AttendanceManagerTests
     }
 
     // ---- 예외 ----
+
+    [Test]
+    public void Initialize_전에_RefreshDate를_부르면_예외_없이_false이고_이벤트는_나가지_않는다()
+    {
+        // 준비: Initialize를 부르지 않은 매니저에 이벤트를 구독한다.
+        int dayChangedCount = 0;
+        int attendanceChangedCount = 0;
+        _manager.OnDayChanged += () => dayChangedCount++;
+        _manager.OnAttendanceChanged += _ => attendanceChangedCount++;
+
+        // 실행: 부른다.
+        bool changed = true;
+        Assert.DoesNotThrow(() => changed = _manager.RefreshDate());
+
+        // 확인: false이고 이벤트는 나가지 않는다.
+        Assert.That(changed, Is.False);
+        Assert.That(dayChangedCount, Is.EqualTo(0));
+        Assert.That(attendanceChangedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 구독자가_없어도_날짜가_바뀌어_RefreshDate를_부르면_예외_없이_true다()
+    {
+        // 준비: 사이클 1일·1칸·마지막 1일을 시계 1일에 초기화하고 이벤트는 구독하지 않는다. 시계를 2일로 옮긴다.
+        InitializeManager(new Attendance(Day(1), 1, Day(1)), ClockOn(1));
+        _clock.UtcNow = Day(2);
+
+        // 실행·확인: 예외 없이 true를 돌려준다.
+        bool changed = false;
+        Assert.DoesNotThrow(() => changed = _manager.RefreshDate());
+        Assert.That(changed, Is.True);
+    }
 
     [Test]
     public void 오늘_이미_받았으면_TryClaim은_false이고_저장도_알림도_없다()

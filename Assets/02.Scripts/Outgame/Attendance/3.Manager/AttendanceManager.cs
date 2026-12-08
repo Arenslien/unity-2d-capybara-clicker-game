@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,9 +14,14 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private Attendance _attendance;
     private IAttendanceRepository _repository;
     private IClock _clock;
+    private DateTime _currentDate;
+    private Coroutine _midnightTimer;
 
     // 출석 상태가 바뀌면 바뀐 상태를 알린다
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
+
+    // 날짜가 바뀐 것을 알린다(RefreshDate가 날짜 변경을 처리한 뒤 한 번 낸다)
+    public event Action OnDayChanged;
 
     // 지금 시계의 KST 날짜로 오늘 받을 수 있는지 돌려준다
     public bool CanClaimToday => _attendance.CanClaim(Today);
@@ -51,6 +57,59 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         Initialize(_rewards, new PlayerPrefsAttendanceRepository(accountManager.Email), new SystemClock());
     }
 
+    private void Start()
+    {
+        // 초기화된 뒤에만 다음 KST 자정 타이머를 건다
+        if (_repository == null) return;
+        RestartMidnightTimer();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱으로 돌아왔을 때만 날짜를 다시 확인한다
+        if (hasFocus) RefreshAndRestartTimer();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // 일시정지가 풀렸을 때만 날짜를 다시 확인한다
+        if (!pauseStatus) RefreshAndRestartTimer();
+    }
+
+    // 날짜를 다시 확인하고, 날짜가 바뀌었으면 자정 타이머를 다시 건다
+    private void RefreshAndRestartTimer()
+    {
+        // 날짜가 바뀐 경우에만 타이머를 다시 건다
+        if (RefreshDate())
+        {
+            RestartMidnightTimer();
+        }
+    }
+
+    // 돌고 있는 자정 타이머를 멈추고 새로 시작한다
+    private void RestartMidnightTimer()
+    {
+        // 돌고 있는 타이머가 있으면 멈춘다
+        if (_midnightTimer != null)
+        {
+            StopCoroutine(_midnightTimer);
+        }
+
+        // 지금 시각 기준으로 다음 자정 타이머를 새로 시작한다
+        _midnightTimer = StartCoroutine(WaitForNextMidnight());
+    }
+
+    // 다음 KST 자정까지 기다렸다가 날짜를 다시 확인하는 일을 되풀이한다
+    private IEnumerator WaitForNextMidnight()
+    {
+        while (true)
+        {
+            // 다음 자정까지 실제 시간으로 기다린 뒤 날짜를 확인한다
+            yield return new WaitForSecondsRealtime((float)KstCalendar.UntilNextMidnight(_clock.UtcNow).TotalSeconds);
+            RefreshDate();
+        }
+    }
+
     public void Initialize(AttendanceRewards rewards, IAttendanceRepository repository, IClock clock)
     {
         // 빠진 인자는 받을 수 없다
@@ -58,11 +117,13 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
 
-        // 오늘 KST 날짜로 저장된 출석 상태를 불러온다
-        _attendance = _repository.Load(Today);
+        // 지금 알고 있는 날짜를 오늘 KST 날짜로 채우고, 그 날짜로 저장된 출석 상태를 불러온다
+        DateTime today = Today;
+        _currentDate = today;
+        _attendance = _repository.Load(today);
 
         // 끝난 사이클이면 오늘 시작하는 새 사이클로 바꾸고, 바뀌었을 때만 저장한다(알리지 않는다)
-        if (_attendance.TryStartNewCycle(Today))
+        if (_attendance.TryStartNewCycle(today))
         {
             _repository.Save(_attendance);
         }
@@ -78,6 +139,28 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 읽기 전용으로 출석 상태를 내보낸다
         return _attendance;
+    }
+
+    public bool RefreshDate()
+    {
+        // 초기화 전이면 저장소가 없으므로 아무것도 하지 않는다
+        if (_repository == null) return false;
+
+        // 날짜가 그대로면 아무것도 하지 않는다
+        DateTime today = Today;
+        if (today == _currentDate) return false;
+
+        // 날짜가 바뀌었으면 새 날짜를 기억하고, 끝난 사이클이면 새로 시작해 바뀌었을 때만 저장한다
+        _currentDate = today;
+        if (_attendance.TryStartNewCycle(today))
+        {
+            _repository.Save(_attendance);
+        }
+
+        // 저장한 뒤 날짜 변경과 출석 상태 변경을 차례로 알린다
+        OnDayChanged?.Invoke();
+        OnAttendanceChanged?.Invoke(_attendance);
+        return true;
     }
 
     public bool TryClaim()
