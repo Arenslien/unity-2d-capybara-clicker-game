@@ -18,16 +18,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 용어
 
-| 기획의 말 | 코드 이름 |
-| --- | --- |
-| 카피바라 | `Capybara` |
-| 오리의 자동 공격 | `AutoClicker` |
-| 골드·젬 | `CurrencyType.Gold`, `CurrencyType.Gem` |
-| 재화 | `Currency` |
-| 클릭 파워·자동 파워 | `ClickPower`, `AutoPower` |
-| 업그레이드 | `UpgradeType`, `UpgradeSpec` |
-| 계정 | `Account`, `PlayerId` |
-| 출석 | `AttendanceManager` |
+
+| 기획의 말       | 코드 이름                                   |
+| ----------- | --------------------------------------- |
+| 카피바라        | `Capybara`                              |
+| 오리의 자동 공격   | `AutoClicker`                           |
+| 골드·젬        | `CurrencyType.Gold`, `CurrencyType.Gem` |
+| 재화          | `Currency`                              |
+| 클릭 파워·자동 파워 | `ClickPower`, `AutoPower`               |
+| 업그레이드       | `UpgradeType`, `UpgradeSpec`            |
+| 계정          | `Account`, `PlayerId`                   |
+| 출석          | `AttendanceManager`                     |
+
 
 ## 파일 자리
 
@@ -57,15 +59,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Microsoft .NET 코딩 컨벤션을 따른다.
 
-| 대상 | 규칙 | 예 |
-| --- | --- | --- |
-| 클래스·메서드·프로퍼티·이벤트 | PascalCase | `Capybara`, `Hit`, `ClickPower` |
-| private 필드 | `_camelCase` | `_clickPower` |
-| 매개변수·지역 변수 | camelCase | `damage` |
-| const·static readonly | PascalCase | `MaxLevel` |
-| 인터페이스 | I + PascalCase | `IFeedback` |
-| 들여쓰기 | 공백 4칸 | |
-| 중괄호 | 새 줄에서 연다 | |
+
+| 대상                    | 규칙             | 예                               |
+| --------------------- | -------------- | ------------------------------- |
+| 클래스·메서드·프로퍼티·이벤트      | PascalCase     | `Capybara`, `Hit`, `ClickPower` |
+| private 필드            | `_camelCase`   | `_clickPower`                   |
+| 매개변수·지역 변수            | camelCase      | `damage`                        |
+| const·static readonly | PascalCase     | `MaxLevel`                      |
+| 인터페이스                 | I + PascalCase | `IFeedback`                     |
+| 들여쓰기                  | 공백 4칸          |                                 |
+| 중괄호                   | 새 줄에서 연다       |                                 |
+
 
 Unity에서 더 지키는 것:
 
@@ -94,3 +98,27 @@ Unity에서 더 지키는 것:
 - 커밋·푸시할 변경이 많으면 한 커밋에 몰지 않고 의미 있는 작업 단위(기능 하나, 수정 하나, 에셋 이동 하나 등)로 나눠 커밋한다. 각 커밋이 따로 컴파일되도록 순서를 정한다.
 - 인게임 코드(`Assets/02.Scripts/Ingame`)를 다룰 때는 `.claude/rules/ingame.md`를 따른다.
 - 아웃게임 코드(`Assets/02.Scripts/Outgame`, `Assets/02.Scripts/UI`)를 다룰 때는 `.claude/rules/outgame.md`를 따른다.
+
+
+
+## TDD 이슈 사이클
+
+`docs/features/{기능}/[issues.md](http://issues.md)`의 이슈는 한 이슈씩 이 순서로 만든다. N은 이슈 번호다.
+
+1\. `/test-scenarios N`: 시그니처와 테스트 시나리오를 정한다 (Skill)
+
+2\. `/tdd-red N`: 실패하는 테스트와 stub을 쓴다 (Skill)
+
+3\. `/tdd-green N`: 테스트가 모두 통과하는 만큼만 구현한다 (Skill)
+
+4\. 화면 연결과 Play 확인: Green이 만들지 않은 화면을 연결하고, 「Play로 확인」 완료 조건은 사람이 Play에서 본다
+
+5\. `ac-verifier` 에이전트: 완료 조건을 따로 검증한다. 테스트 통과가 완료 조건 충족은 아니다
+
+6\. `/tdd-refactor N`: 테스트를 지키며 구조를 고친다. 테스트가 깨지면 바로 되돌린다
+
+7\. 커밋
+
+단계마다 사람이 결과를 본다. 사람이 부르지 않은 다음 단계를 스스로 시작하지 않는다.
+
+완료 조건 검증이나 Play에서 빠진 곳이 나오면, EditMode 테스트로 확인할 수 있는 것은 실패하는 테스트부터 더한다(2단계로 돌아간다).
