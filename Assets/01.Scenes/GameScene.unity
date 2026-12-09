@@ -1030,6 +1030,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AttendanceManager
   _rewardTable: {fileID: 11400000, guid: 34f98a7fb253c2f4290c404124f4f645, type: 2}
+--- !u!1 &442913361
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 442913362}
+  - component: {fileID: 442913363}
+  m_Layer: 0
+  m_Name: FeverManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &442913362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442913361}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1042107379}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &442913363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 442913361}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74bfebd161b6f87438780eb82ac614c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FeverManager
+  _spec: {fileID: 11400000, guid: 9604ec893ca670a45b4273881e51fee7, type: 2}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1599,6 +1644,7 @@ Transform:
   - {fileID: 290114532}
   - {fileID: 398906872}
   - {fileID: 1938078196}
+  - {fileID: 442913362}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1125817840
@@ -2244,13 +2290,67 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3996805356921658681, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1841744565}
   m_SourcePrefab: {fileID: 100100000, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
 --- !u!224 &1841744560 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6638576285521383656, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
   m_PrefabInstance: {fileID: 1841744559}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &1841744561 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8467411949344366899, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
+  m_PrefabInstance: {fileID: 1841744559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1841744562 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8877124362840563810, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
+  m_PrefabInstance: {fileID: 1841744559}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &1841744563 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1645981922119827633, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
+  m_PrefabInstance: {fileID: 1841744559}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!1 &1841744564 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3996805356921658681, guid: 5a294a4b60fd9495ead414d46c71d020, type: 3}
+  m_PrefabInstance: {fileID: 1841744559}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1841744565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841744564}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec73a2c7a06d0b04ebe546733a54a4ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_FeverGauge
+  _fill: {fileID: 1841744563}
+  _percentText: {fileID: 1841744562}
+  _banner: {fileID: 1841744561}
+  _bannerPunchScale: 0.2
+  _bannerPunchDuration: 0.15
+  _bannerPunchVibrato: 5
+  _bannerPunchElasticity: 0.5
 --- !u!1 &1860933788 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3545960024375413545, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
