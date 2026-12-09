@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
 
-// Fever 엔티티의 생성자 검사, 게이지 충전(TryCharge), 게이지 비율과 퍼센트를 확인하는 테스트.
+// Fever 엔티티의 생성자 검사, 게이지 충전(TryCharge), 게이지 비율과 퍼센트, 피버 시작과 배율, 남은 시간을 확인하는 테스트.
 public class FeverTests
 {
     private const float RatioTolerance = 0.0001f;
@@ -10,6 +10,17 @@ public class FeverTests
     private static Fever CreateCharged(int clicks)
     {
         var fever = new Fever(new FeverSpec(100, 15f, 2));
+        for (int i = 0; i < clicks; i++)
+        {
+            fever.TryCharge();
+        }
+        return fever;
+    }
+
+    // 주어진 기획 값으로 만든 Fever를 clicks번 채워 돌려준다
+    private static Fever CreateCharged(FeverSpec spec, int clicks)
+    {
+        var fever = new Fever(spec);
         for (int i = 0; i < clicks; i++)
         {
             fever.TryCharge();
@@ -91,6 +102,81 @@ public class FeverTests
         Assert.That(readOnly.DamageMultiplier, Is.EqualTo(1d));
     }
 
+    [Test]
+    public void TryCharge_99번_채운_Fever에서_한_번_더_부르면_true를_돌려주고_IsActive_true_RemainingSeconds_15_ChargedClicks_100_GaugeRatio_1_GaugePercent_100이다()
+    {
+        // 준비: 99번 채운 Fever다.
+        Fever fever = CreateCharged(99);
+
+        // 실행: 한 번 더 채운다.
+        bool result = fever.TryCharge();
+
+        // 확인: 성공하고 피버가 켜지며 남은 시간 15, 클릭 100, 게이지 1, 100%다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f));
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f).Within(RatioTolerance));
+        Assert.That(fever.GaugePercent, Is.EqualTo(100));
+    }
+
+    [Test]
+    public void DamageMultiplier_99번_채운_Fever에서_TryCharge_전에_읽으면_1이고_TryCharge를_부른_뒤_다시_읽으면_2다()
+    {
+        // 준비: 99번 채운 Fever다.
+        Fever fever = CreateCharged(99);
+
+        // 실행: 충전 전에 배율을 읽고, 한 번 더 채운 뒤 다시 읽는다.
+        double before = fever.DamageMultiplier;
+        fever.TryCharge();
+        double after = fever.DamageMultiplier;
+
+        // 확인: 처음은 1, 나중은 2다.
+        Assert.That(before, Is.EqualTo(1d));
+        Assert.That(after, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 배율이_3인_기획_값_FeverSpec100_15f_3으로_100번_채워_피버를_켜면_3이다()
+    {
+        // 준비: 배율이 3인 기획 값으로 만든 Fever를 100번 채워 피버를 켠다.
+        Fever fever = CreateCharged(new FeverSpec(100, 15f, 3), 100);
+
+        // 실행: 배율을 읽는다.
+        double multiplier = fever.DamageMultiplier;
+
+        // 확인: 3이다.
+        Assert.That(multiplier, Is.EqualTo(3d));
+    }
+
+    [Test]
+    public void 기획_값100_15_2으로_만들면_RemainingSeconds_0_DurationSeconds_15다()
+    {
+        // 준비: 기획 값(100 / 15 / 2)이다.
+        var spec = new FeverSpec(100, 15f, 2);
+
+        // 실행: Fever를 만든다.
+        var fever = new Fever(spec);
+
+        // 확인: 남은 시간 0, 피버 시간 15다.
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f));
+        Assert.That(fever.DurationSeconds, Is.EqualTo(15f));
+    }
+
+    [Test]
+    public void 피버_중인_Fever를_IReadOnlyFever로_읽으면_IsActive_true_RemainingSeconds_15_DurationSeconds_15_DamageMultiplier_2_ChargedClicks_100이다()
+    {
+        // 준비: 100번 채워 피버 중인 Fever를 읽기 전용 인터페이스로 본다.
+        IReadOnlyFever readOnly = CreateCharged(100);
+
+        // 실행·확인: 다섯 값이 모두 맞다.
+        Assert.That(readOnly.IsActive, Is.True);
+        Assert.That(readOnly.RemainingSeconds, Is.EqualTo(15f));
+        Assert.That(readOnly.DurationSeconds, Is.EqualTo(15f));
+        Assert.That(readOnly.DamageMultiplier, Is.EqualTo(2d));
+        Assert.That(readOnly.ChargedClicks, Is.EqualTo(100));
+    }
+
     // ---- 경계 ----
 
     [Test]
@@ -169,6 +255,55 @@ public class FeverTests
 
         // 실행·확인: 예외 없이 만들어진다.
         Assert.DoesNotThrow(() => new Fever(spec));
+    }
+
+    [Test]
+    public void TryCharge_98번_채운_Fever에서_한_번_더_부르면99번째_true를_돌려주고_IsActive_false_RemainingSeconds_0_DamageMultiplier_1_GaugePercent_99다()
+    {
+        // 준비: 98번 채운 Fever다.
+        Fever fever = CreateCharged(98);
+
+        // 실행: 99번째로 채운다.
+        bool result = fever.TryCharge();
+
+        // 확인: 성공하지만 피버는 꺼진 채로 남은 시간 0, 배율 1, 99%다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+        Assert.That(fever.GaugePercent, Is.EqualTo(99));
+    }
+
+    [Test]
+    public void 필요_클릭_수가_최솟값_1인_FeverSpec1_15f_2에서_한_번_부르면_true를_돌려주고_IsActive_true_RemainingSeconds_15_DamageMultiplier_2다()
+    {
+        // 준비: 필요 클릭 수가 1인 Fever다.
+        var fever = new Fever(new FeverSpec(1, 15f, 2));
+
+        // 실행: 한 번 채운다.
+        bool result = fever.TryCharge();
+
+        // 확인: 성공하고 피버가 켜지며 남은 시간 15, 배율 2다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 피버_시간_0점01_배율_1점01인_FeverSpec100_0점01f_1점01로_100번_채우면_IsActive_true_RemainingSeconds_0점01_DurationSeconds_0점01_DamageMultiplier_1점01이다()
+    {
+        // 준비: 피버 시간 0.01초, 배율 1.01인 기획 값이다.
+        var spec = new FeverSpec(100, 0.01f, 1.01);
+
+        // 실행: 100번 채운다.
+        Fever fever = CreateCharged(spec, 100);
+
+        // 확인: 피버가 켜지고 남은 시간 0.01, 피버 시간 0.01, 배율 1.01이다.
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0.01f));
+        Assert.That(fever.DurationSeconds, Is.EqualTo(0.01f));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1.01d));
     }
 
     // ---- 예외 ----
@@ -258,5 +393,45 @@ public class FeverTests
 
         // 실행·확인: 만들면 막는다.
         Assert.Throws<ArgumentException>(() => new Fever(spec));
+    }
+
+    [Test]
+    public void 피버_중인_Fever에서_부르면_false를_돌려주고_ChargedClicks_100_RemainingSeconds_15_IsActive_true_DamageMultiplier_2_그대로다()
+    {
+        // 준비: 100번 채워 피버 중인 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 한 번 더 채운다.
+        bool result = fever.TryCharge();
+
+        // 확인: 실패하고 클릭 100, 남은 시간 15, 켜짐, 배율 2 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f));
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 피버_중인_Fever에서_10번_더_부르면_10번_모두_false이고_ChargedClicks_100_GaugePercent_100_RemainingSeconds_15_그대로다()
+    {
+        // 준비: 100번 채워 피버 중인 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 10번 더 채우며 실패한 횟수를 센다.
+        int failCount = 0;
+        for (int i = 0; i < 10; i++)
+        {
+            if (!fever.TryCharge())
+            {
+                failCount++;
+            }
+        }
+
+        // 확인: 10번 모두 실패하고 클릭 100, 100%, 남은 시간 15 그대로다.
+        Assert.That(failCount, Is.EqualTo(10));
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
+        Assert.That(fever.GaugePercent, Is.EqualTo(100));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f));
     }
 }

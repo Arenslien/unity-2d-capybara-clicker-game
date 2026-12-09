@@ -1,10 +1,12 @@
 using System;
 
-// 피버 기획 값과 채운 클릭 수를 들고 게이지 규칙(충전, 비율, 퍼센트)을 맡는 엔티티.
+// 피버 기획 값과 채운 클릭 수를 들고 게이지 규칙(충전, 비율, 퍼센트)과 피버 시작(켜짐, 남은 시간, 대미지 배율)을 맡는 엔티티.
 public class Fever : IReadOnlyFever
 {
     private readonly FeverSpec _spec;
     private int _chargedClicks;
+    private bool _isActive;
+    private float _remainingSeconds;
 
     public int ChargedClicks => _chargedClicks;
 
@@ -16,11 +18,17 @@ public class Fever : IReadOnlyFever
     // 게이지 퍼센트 = 채운 클릭 수 × 100 / 필요 클릭 수 (정수 나눗셈으로 내림)
     public int GaugePercent => _chargedClicks * 100 / _spec.RequiredClicks;
 
-    // 피버 시작은 다음 이슈에서 다루므로 지금은 항상 꺼져 있다
-    public bool IsActive => false;
+    // 게이지가 가득 차는 충전에서 켜진다
+    public bool IsActive => _isActive;
 
-    // 피버가 꺼져 있으므로 배율은 항상 1이다
-    public double DamageMultiplier => 1d;
+    // 피버 중이면 기획 배율, 아니면 1이다
+    public double DamageMultiplier => _isActive ? _spec.DamageMultiplier : 1d;
+
+    // 꺼져 있으면 0, 피버가 켜지는 충전에서 피버 시간으로 채운다
+    public float RemainingSeconds => _remainingSeconds;
+
+    // 피버 한 번의 시간(기획 값)
+    public float DurationSeconds => _spec.DurationSeconds;
 
     public Fever(FeverSpec spec)
     {
@@ -46,18 +54,28 @@ public class Fever : IReadOnlyFever
             throw new ArgumentException($"대미지 배율(DamageMultiplier)은 1보다 커야 합니다: {spec.DamageMultiplier}", nameof(spec));
         }
 
-        // 기획 값과 클릭 0으로 시작한다
+        // 기획 값과 클릭 0, 꺼짐, 남은 시간 0으로 시작한다
         _spec = spec;
         _chargedClicks = 0;
+        _isActive = false;
+        _remainingSeconds = 0f;
     }
 
     public bool TryCharge()
     {
-        // 게이지가 이미 가득 찼으면 채우지 않는다
-        if (_chargedClicks >= _spec.RequiredClicks) return false;
+        // 피버 중이면 채우지 않는다
+        if (_isActive) return false;
 
         // 클릭 하나를 채운다
         _chargedClicks++;
+
+        // 게이지가 가득 차면 피버를 켜고 남은 시간을 피버 시간으로 채운다
+        if (_chargedClicks >= _spec.RequiredClicks)
+        {
+            _isActive = true;
+            _remainingSeconds = _spec.DurationSeconds;
+        }
+
         return true;
     }
 }

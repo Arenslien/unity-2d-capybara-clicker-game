@@ -10,6 +10,12 @@ public class UI_FeverGauge : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _percentText;
     [SerializeField] private RectTransform _banner;
 
+    [Header("배너 펀치 (DOPunchScale)")]
+    [SerializeField] private float _bannerPunchScale = 0.2f;
+    [SerializeField] private float _bannerPunchDuration = 0.15f;
+    [SerializeField] private int _bannerPunchVibrato = 5;
+    [SerializeField] private float _bannerPunchElasticity = 0.5f;
+
     private void Start()
     {
         throw new NotImplementedException();
@@ -21,6 +27,11 @@ public class UI_FeverGauge : MonoBehaviour
     }
 
     private void Refresh()
+    {
+        throw new NotImplementedException();
+    }
+
+    private void OnFeverStarted()
     {
         throw new NotImplementedException();
     }

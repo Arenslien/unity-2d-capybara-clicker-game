@@ -9,7 +9,12 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     // 피버 게이지가 바뀌면 알린다
     public event Action OnFeverGaugeChanged;
 
+    // 충전으로 피버가 켜지면 알린다
+    public event Action OnFeverStarted;
+
     public IReadOnlyFever Fever => throw new NotImplementedException();
+
+    public double DamageMultiplier => throw new NotImplementedException();
 
     protected override void Awake()
     {
