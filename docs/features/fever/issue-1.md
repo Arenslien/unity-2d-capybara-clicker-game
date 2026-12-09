@@ -96,30 +96,30 @@
 
 ### 정상
 
-- [ ] [정상] `Fever 생성자` — 기획 값(100 / 15 / 2)으로 만들면 `ChargedClicks` 0, `RequiredClicks` 100, `GaugeRatio` 0, `GaugePercent` 0, `IsActive` false, `DamageMultiplier` 1이다
-- [ ] [정상] `Fever.TryCharge` — 새 `Fever`에서 한 번 부르면 `true`를 돌려주고 `ChargedClicks` 1, `GaugeRatio` 0.01, `GaugePercent` 1이다
-- [ ] [정상] `Fever.TryCharge` — 새 `Fever`에서 50번 부르면 50번 모두 `true`이고 `ChargedClicks` 50, `GaugeRatio` 0.5, `GaugePercent` 50이다
-- [ ] [정상] `IReadOnlyFever` — 3번 채운 `Fever`를 `IReadOnlyFever`로 읽으면 `ChargedClicks` 3, `RequiredClicks` 100, `GaugeRatio` 0.03, `GaugePercent` 3, `IsActive` false, `DamageMultiplier` 1이다
+- [x] [정상] `Fever 생성자` — 기획 값(100 / 15 / 2)으로 만들면 `ChargedClicks` 0, `RequiredClicks` 100, `GaugeRatio` 0, `GaugePercent` 0, `IsActive` false, `DamageMultiplier` 1이다
+- [x] [정상] `Fever.TryCharge` — 새 `Fever`에서 한 번 부르면 `true`를 돌려주고 `ChargedClicks` 1, `GaugeRatio` 0.01, `GaugePercent` 1이다
+- [x] [정상] `Fever.TryCharge` — 새 `Fever`에서 50번 부르면 50번 모두 `true`이고 `ChargedClicks` 50, `GaugeRatio` 0.5, `GaugePercent` 50이다
+- [x] [정상] `IReadOnlyFever` — 3번 채운 `Fever`를 `IReadOnlyFever`로 읽으면 `ChargedClicks` 3, `RequiredClicks` 100, `GaugeRatio` 0.03, `GaugePercent` 3, `IsActive` false, `DamageMultiplier` 1이다
 
 ### 경계
 
-- [ ] [경계] `Fever.TryCharge` — 99번 채운 `Fever`에서 한 번 더 부르면 `true`를 돌려주고 `ChargedClicks` 100, `GaugeRatio` 1, `GaugePercent` 100이다
-- [ ] [경계] `Fever.TryCharge` — 100번 채운 `Fever`에서 한 번 더 부르면 `false`를 돌려주고 `ChargedClicks` 100, `GaugeRatio` 1, `GaugePercent` 100 그대로다
-- [ ] [경계] `Fever.GaugePercent` — 기획 값 `FeverSpec(3, 15f, 2)`에서 1번 채우면 33, 2번 채우면 66(내림), 3번 채우면 100이다
-- [ ] [경계] `Fever 생성자` — 필요 클릭 수가 최솟값 1인 `FeverSpec(1, 15f, 2)`로 만들 수 있고, 한 번 채우면 `TryCharge`가 `true`, `GaugePercent` 100이며 다음 `TryCharge`는 `false`다
-- [ ] [경계] `Fever 생성자` — 피버 시간이 0보다 조금 큰 0.01, 배율이 1보다 조금 큰 1.01인 `FeverSpec(100, 0.01f, 1.01)`로 예외 없이 만들 수 있다
+- [x] [경계] `Fever.TryCharge` — 99번 채운 `Fever`에서 한 번 더 부르면 `true`를 돌려주고 `ChargedClicks` 100, `GaugeRatio` 1, `GaugePercent` 100이다
+- [x] [경계] `Fever.TryCharge` — 100번 채운 `Fever`에서 한 번 더 부르면 `false`를 돌려주고 `ChargedClicks` 100, `GaugeRatio` 1, `GaugePercent` 100 그대로다
+- [x] [경계] `Fever.GaugePercent` — 기획 값 `FeverSpec(3, 15f, 2)`에서 1번 채우면 33, 2번 채우면 66(내림), 3번 채우면 100이다
+- [x] [경계] `Fever 생성자` — 필요 클릭 수가 최솟값 1인 `FeverSpec(1, 15f, 2)`로 만들 수 있고, 한 번 채우면 `TryCharge`가 `true`, `GaugePercent` 100이며 다음 `TryCharge`는 `false`다
+- [x] [경계] `Fever 생성자` — 피버 시간이 0보다 조금 큰 0.01, 배율이 1보다 조금 큰 1.01인 `FeverSpec(100, 0.01f, 1.01)`로 예외 없이 만들 수 있다
 
 ### 예외
 
-- [ ] [예외] `Fever 생성자` — `spec`이 null이면 `ArgumentNullException`이 난다
-- [ ] [예외] `Fever 생성자` — 필요 클릭 수가 0인 `FeverSpec(0, 15f, 2)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 필요 클릭 수가 -1인 `FeverSpec(-1, 15f, 2)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 피버 시간이 0인 `FeverSpec(100, 0f, 2)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 피버 시간이 -1인 `FeverSpec(100, -1f, 2)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 피버 시간이 NaN인 `FeverSpec(100, float.NaN, 2)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 배율이 1인 `FeverSpec(100, 15f, 1)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 배율이 0.5인 `FeverSpec(100, 15f, 0.5)`이면 `ArgumentException`이 난다
-- [ ] [예외] `Fever 생성자` — 배율이 NaN인 `FeverSpec(100, 15f, double.NaN)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — `spec`이 null이면 `ArgumentNullException`이 난다
+- [x] [예외] `Fever 생성자` — 필요 클릭 수가 0인 `FeverSpec(0, 15f, 2)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 필요 클릭 수가 -1인 `FeverSpec(-1, 15f, 2)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 피버 시간이 0인 `FeverSpec(100, 0f, 2)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 피버 시간이 -1인 `FeverSpec(100, -1f, 2)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 피버 시간이 NaN인 `FeverSpec(100, float.NaN, 2)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 배율이 1인 `FeverSpec(100, 15f, 1)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 배율이 0.5인 `FeverSpec(100, 15f, 0.5)`이면 `ArgumentException`이 난다
+- [x] [예외] `Fever 생성자` — 배율이 NaN인 `FeverSpec(100, 15f, double.NaN)`이면 `ArgumentException`이 난다
 
 ### 완료 조건 대조
 
@@ -145,3 +145,56 @@
 - [ ] Given `FeverManager`에 `FeverSpecSO`가 비어 있거나 기획 값이 잘못됐을 때, When Play를 시작하면, Then `FeverManager.Awake`에서 예외가 나고 Console에 이유가 나온다.
 - [ ] Given 1080×2400 세로 화면에서, Then 게이지가 HUD 안에서 잘리지 않고 `Percent`가 `LilitaOne SDF` 글꼴로 보인다.
 - [ ] Given 코드를 바꾼 뒤, When Unity가 컴파일하면, Then Console에 컴파일 오류가 없다.
+
+## 자율 루프 결과
+
+### 이슈 1. 수동 클릭으로 피버 게이지 채우기
+
+| 단계 | 결과 | 요약 |
+| --- | --- | --- |
+| 시나리오 | OK | 사람이 확정한 문서 사용(788e461). 시나리오 18개, 이미 동작 0개 |
+| Red | OK | 실패 18개(구현 없음 18, 동작 없음 0) |
+| Green | OK | 1번째 시도에 통과, 전체 200개 통과 |
+| 검증 | OK | EditMode 완료 조건 7/7 충족 |
+| Refactor | OK | 고친 것 0개, 테스트 200개 유지 |
+
+#### Play로 확인 (사람이 볼 것)
+
+Green은 테스트가 부르는 멤버만 채우므로 `FeverManager`(`Fever`, `Awake`, `TryCharge`), `UI_FeverGauge`(`Start`, `OnDestroy`, `Refresh`), `FeverSpecSO.Spec`은 아직 stub이고, `Capybara.Hit`에는 충전 단계가 아직 없다. 아래 "화면 연결 필요" 항목은 이 코드와 씬 연결(`FeverManager` 배치, `FeverSpec.asset` 생성, `UI_FeverGauge` 필드 연결)을 마친 뒤 본다.
+
+- [ ] Given 로그인해 `GameScene`에 들어왔을 때, Then `Fill`은 비어 있고 `Percent`는 "0%", `Banner`는 꺼져 있다.
+  - 할 일: 로그인 후 GameScene에 들어가 HUD의 UI_FeverGauge를 본다
+  - 보여야 할 것: Fill이 비어 있고 Percent가 "0%"이며 Banner가 꺼져 있다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 게이지가 0%일 때, When 카피바라를 수동으로 N번 누르면, Then `Fill`이 N/100만큼 차고 `Percent`가 "N%"가 된다.
+  - 할 일: 카피바라를 N번(예: 5번) 누른다
+  - 보여야 할 것: Fill이 N/100만큼 차고 Percent가 "N%"로 바뀐다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 게이지가 N%일 때, When 오리 자동 공격이 카피바라를 때리면, Then 게이지와 `Percent`는 바뀌지 않는다.
+  - 할 일: 카피바라를 건드리지 않고 오리가 몇 번 때리는 동안 지켜본다
+  - 보여야 할 것: Fill과 Percent가 그대로다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 게이지가 N%일 때, When 카피바라 밖을 누르면, Then 게이지는 바뀌지 않는다.
+  - 할 일: 카피바라 밖의 빈 배경을 누른다
+  - 보여야 할 것: Fill과 Percent가 그대로다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 100%까지 채웠을 때, When 더 누르면, Then 게이지는 100%에 머문다(피버 시작은 이슈 2).
+  - 할 일: FeverSpec.asset 값을 잠시 줄여 빠르게 100%까지 채우고 더 누른다
+  - 보여야 할 것: Fill이 가득 찬 채 Percent가 "100%"로 머문다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 게이지를 채운 뒤, When Play를 멈추고 다시 시작하면, Then 게이지는 0%부터 시작한다(저장하지 않음).
+  - 할 일: 게이지를 채운 뒤 Play를 멈췄다가 다시 시작한다
+  - 보여야 할 것: Fill이 비어 있고 Percent가 "0%"다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given `FeverManager`에 `FeverSpecSO`가 비어 있거나 기획 값이 잘못됐을 때, When Play를 시작하면, Then `FeverManager.Awake`에서 예외가 나고 Console에 이유가 나온다.
+  - 할 일: FeverManager의 _spec을 비우거나 값을 0 등으로 바꾼 뒤 Play를 시작한다
+  - 보여야 할 것: Console에 InvalidOperationException 또는 ArgumentException과 이유 메시지가 나온다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 1080×2400 세로 화면에서, Then 게이지가 HUD 안에서 잘리지 않고 `Percent`가 `LilitaOne SDF` 글꼴로 보인다.
+  - 할 일: Game 뷰를 1080×2400으로 맞추고 HUD의 게이지와 Percent를 본다
+  - 보여야 할 것: 게이지가 잘리지 않고 Percent가 LilitaOne SDF 글꼴이다
+  - 코드 준비: 화면 연결 필요
+- [ ] Given 코드를 바꾼 뒤, When Unity가 컴파일하면, Then Console에 컴파일 오류가 없다.
+  - 할 일: Unity Console을 본다
+  - 보여야 할 것: 컴파일 오류가 없다
+  - 코드 준비: 됨
