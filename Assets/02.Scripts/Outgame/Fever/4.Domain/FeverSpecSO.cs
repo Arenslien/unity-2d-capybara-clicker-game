@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 // 피버 기획 값(FeverSpec) 하나를 담는 기획 값 에셋.
@@ -7,5 +6,5 @@ public class FeverSpecSO : ScriptableObject
 {
     [SerializeField] private FeverSpec _spec;
 
-    public FeverSpec Spec => throw new NotImplementedException();
+    public FeverSpec Spec => _spec;
 }
