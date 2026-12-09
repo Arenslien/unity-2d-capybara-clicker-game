@@ -1,10 +1,19 @@
 using System;
 using NUnit.Framework;
 
-// Fever 엔티티의 생성자 검사, 게이지 충전(TryCharge), 게이지 비율과 퍼센트, 피버 시작과 배율, 남은 시간을 확인하는 테스트.
+// Fever 엔티티의 생성자 검사, 게이지 충전(TryCharge), 게이지 비율과 퍼센트, 피버 시작과 배율, 남은 시간, 시간 경과와 끝(Tick)을 확인하는 테스트.
 public class FeverTests
 {
     private const float RatioTolerance = 0.0001f;
+    private const float SecondsTolerance = 0.0001f;
+
+    // 기획 값(100 / 15 / 2)으로 피버를 켠 뒤 Tick(15f)로 끝낸 Fever를 돌려준다
+    private static Fever CreateEnded()
+    {
+        Fever fever = CreateCharged(100);
+        fever.Tick(15f);
+        return fever;
+    }
 
     // 기획 값(100 / 15 / 2)으로 만든 Fever를 clicks번 채워 돌려준다
     private static Fever CreateCharged(int clicks)
@@ -177,6 +186,87 @@ public class FeverTests
         Assert.That(readOnly.ChargedClicks, Is.EqualTo(100));
     }
 
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick1f를_부르면_false를_돌려주고_IsActive_true_RemainingSeconds_14_ChargedClicks_100_DamageMultiplier_2다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 1초를 흘려보낸다.
+        bool result = fever.Tick(1f);
+
+        // 확인: 끝나지 않고 켜짐, 남은 시간 14, 클릭 100, 배율 2다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(14f).Within(SecondsTolerance));
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick7점5f를_두_번_부르면_첫_번째는_falseIsActive_true_RemainingSeconds_7점5이고_두_번째는_trueIsActive_false_RemainingSeconds_0다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 7.5초를 한 번 흘려보낸다.
+        bool first = fever.Tick(7.5f);
+
+        // 확인: 끝나지 않고 켜짐, 남은 시간 7.5다.
+        Assert.That(first, Is.False);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(7.5f).Within(SecondsTolerance));
+
+        // 실행: 7.5초를 한 번 더 흘려보낸다.
+        bool second = fever.Tick(7.5f);
+
+        // 확인: 끝나고 꺼짐, 남은 시간 0이다.
+        Assert.That(second, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+    }
+
+    [Test]
+    public void 피버가_끝난_Fever에서_부르면_true를_돌려주고_ChargedClicks_1_GaugePercent_1_IsActive_false_DamageMultiplier_1이다()
+    {
+        // 준비: 피버가 끝난 Fever다.
+        Fever fever = CreateEnded();
+
+        // 실행: 한 번 채운다.
+        bool result = fever.TryCharge();
+
+        // 확인: 성공하고 클릭 1, 1%, 꺼짐, 배율 1이다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(1));
+        Assert.That(fever.GaugePercent, Is.EqualTo(1));
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 피버가_끝난_Fever에서_100번_부르면_100번_모두_true이고_마지막_충전_뒤_IsActive_true_RemainingSeconds_15_ChargedClicks_100_DamageMultiplier_2다두_번째_피버()
+    {
+        // 준비: 피버가 끝난 Fever다.
+        Fever fever = CreateEnded();
+
+        // 실행: 100번 채우며 성공한 횟수를 센다.
+        int successCount = 0;
+        for (int i = 0; i < 100; i++)
+        {
+            if (fever.TryCharge())
+            {
+                successCount++;
+            }
+        }
+
+        // 확인: 100번 모두 성공하고 두 번째 피버가 켜져 남은 시간 15, 클릭 100, 배율 2다.
+        Assert.That(successCount, Is.EqualTo(100));
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f).Within(SecondsTolerance));
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
     // ---- 경계 ----
 
     [Test]
@@ -306,6 +396,125 @@ public class FeverTests
         Assert.That(fever.DamageMultiplier, Is.EqualTo(1.01d));
     }
 
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick14점9f를_부르면_false를_돌려주고_IsActive_true_RemainingSeconds는_약_0점1오차_0점0001_DamageMultiplier_2다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 14.9초를 흘려보낸다.
+        bool result = fever.Tick(14.9f);
+
+        // 확인: 끝나지 않고 켜짐, 남은 시간 약 0.1, 배율 2다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0.1f).Within(SecondsTolerance));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick15f를_부르면_true를_돌려주고_IsActive_false_ChargedClicks_0_RemainingSeconds_0_GaugeRatio_0_GaugePercent_0_DamageMultiplier_1이다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 15초를 흘려보낸다.
+        bool result = fever.Tick(15f);
+
+        // 확인: 끝나고 꺼짐, 클릭 0, 남은 시간 0, 게이지 0, 0%, 배율 1이다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(0));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f).Within(RatioTolerance));
+        Assert.That(fever.GaugePercent, Is.EqualTo(0));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick20f를_부르면_true를_돌려주고_IsActive_false_ChargedClicks_0_RemainingSeconds_0음수가_아님_GaugeRatio_0_GaugePercent_0_DamageMultiplier_1이다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 피버 시간보다 긴 20초를 흘려보낸다.
+        bool result = fever.Tick(20f);
+
+        // 확인: 끝나고 꺼짐, 클릭 0, 남은 시간 0(음수가 아님), 게이지 0, 0%, 배율 1이다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(0));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f).Within(RatioTolerance));
+        Assert.That(fever.GaugePercent, Is.EqualTo(0));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick0f를_부르면_예외_없이_false를_돌려주고_IsActive_true_RemainingSeconds_15_그대로다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행: 0초를 흘려보내도 예외가 나지 않는다.
+        bool result = true;
+        Assert.DoesNotThrow(() => result = fever.Tick(0f));
+
+        // 확인: 끝나지 않고 켜짐, 남은 시간 15 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f).Within(SecondsTolerance));
+    }
+
+    [Test]
+    public void 피버가_끝난_Fever에서_Tick1f를_다시_부르면_false를_돌려주고_IsActive_false_ChargedClicks_0_RemainingSeconds_0_그대로다끝은_한_번만()
+    {
+        // 준비: 피버가 끝난 Fever다.
+        Fever fever = CreateEnded();
+
+        // 실행: 1초를 다시 흘려보낸다.
+        bool result = fever.Tick(1f);
+
+        // 확인: 다시 끝나지 않고 꺼짐, 클릭 0, 남은 시간 0 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(0));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+    }
+
+    [Test]
+    public void Tick_99번_채운_Fever피버_직전에서_Tick20f를_부르면_false를_돌려주고_ChargedClicks_99_GaugePercent_99_IsActive_false_RemainingSeconds_0_그대로다피버가_아니면_게이지를_비우지_않음()
+    {
+        // 준비: 99번 채운 Fever(피버 직전)다.
+        Fever fever = CreateCharged(99);
+
+        // 실행: 20초를 흘려보낸다.
+        bool result = fever.Tick(20f);
+
+        // 확인: 끝나지 않고 클릭 99, 99%, 꺼짐, 남은 시간 0 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(99));
+        Assert.That(fever.GaugePercent, Is.EqualTo(99));
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+    }
+
+    [Test]
+    public void 필요_클릭_수_1_피버_시간_0점01인_FeverSpec1_0점01f_2로_한_번_채운_Fever에서_Tick0점01f를_부르면_true를_돌려주고_IsActive_false_ChargedClicks_0_RemainingSeconds_0이다()
+    {
+        // 준비: 필요 클릭 수 1, 피버 시간 0.01초인 기획 값으로 한 번 채워 피버를 켠다.
+        Fever fever = CreateCharged(new FeverSpec(1, 0.01f, 2), 1);
+
+        // 실행: 0.01초를 흘려보낸다.
+        bool result = fever.Tick(0.01f);
+
+        // 확인: 끝나고 꺼짐, 클릭 0, 남은 시간 0이다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(0));
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+    }
+
     // ---- 예외 ----
 
     [Test]
@@ -433,5 +642,58 @@ public class FeverTests
         Assert.That(fever.ChargedClicks, Is.EqualTo(100));
         Assert.That(fever.GaugePercent, Is.EqualTo(100));
         Assert.That(fever.RemainingSeconds, Is.EqualTo(15f));
+    }
+
+    [Test]
+    public void 피버가_아닌_Fever50번_채움에서_Tick1f를_부르면_false를_돌려주고_ChargedClicks_50_GaugePercent_50_IsActive_false_RemainingSeconds_0_그대로다()
+    {
+        // 준비: 50번 채워 피버가 아닌 Fever다.
+        Fever fever = CreateCharged(50);
+
+        // 실행: 1초를 흘려보낸다.
+        bool result = fever.Tick(1f);
+
+        // 확인: 끝나지 않고 클릭 50, 50%, 꺼짐, 남은 시간 0 그대로다.
+        Assert.That(result, Is.False);
+        Assert.That(fever.ChargedClicks, Is.EqualTo(50));
+        Assert.That(fever.GaugePercent, Is.EqualTo(50));
+        Assert.That(fever.IsActive, Is.False);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(0f).Within(SecondsTolerance));
+    }
+
+    [Test]
+    public void 새_Fever에서_Tick음수_1f를_부르면_ArgumentOutOfRangeException이_난다()
+    {
+        // 준비: 새 Fever다.
+        Fever fever = CreateCharged(0);
+
+        // 실행·확인: 음수 시간을 흘려보내면 막는다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(-1f));
+    }
+
+    [Test]
+    public void 새_Fever에서_TickfloatNaN을_부르면_ArgumentOutOfRangeException이_난다()
+    {
+        // 준비: 새 Fever다.
+        Fever fever = CreateCharged(0);
+
+        // 실행·확인: NaN 시간을 흘려보내면 막는다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(float.NaN));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick음수_1f와_TickfloatNaN을_부르면_각각_ArgumentOutOfRangeException이_나고_그_뒤_IsActive_true_RemainingSeconds_15_ChargedClicks_100_그대로다()
+    {
+        // 준비: 피버가 막 시작된 Fever다.
+        Fever fever = CreateCharged(100);
+
+        // 실행·확인: 음수 시간과 NaN 시간은 각각 막는다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(-1f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => fever.Tick(float.NaN));
+
+        // 확인: 켜짐, 남은 시간 15, 클릭 100 그대로다.
+        Assert.That(fever.IsActive, Is.True);
+        Assert.That(fever.RemainingSeconds, Is.EqualTo(15f).Within(SecondsTolerance));
+        Assert.That(fever.ChargedClicks, Is.EqualTo(100));
     }
 }

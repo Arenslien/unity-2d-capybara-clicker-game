@@ -1,6 +1,6 @@
 using System;
 
-// 피버 기획 값과 채운 클릭 수를 들고 게이지 규칙(충전, 비율, 퍼센트)과 피버 시작(켜짐, 남은 시간, 대미지 배율)을 맡는 엔티티.
+// 피버 기획 값과 채운 클릭 수를 들고 게이지 규칙(충전, 비율, 퍼센트), 피버 시작(켜짐, 남은 시간, 대미지 배율)과 시간 경과·끝을 맡는 엔티티.
 public class Fever : IReadOnlyFever
 {
     private readonly FeverSpec _spec;
@@ -76,6 +76,30 @@ public class Fever : IReadOnlyFever
             _remainingSeconds = _spec.DurationSeconds;
         }
 
+        return true;
+    }
+
+    public bool Tick(float deltaTime)
+    {
+        // 흐른 시간이 음수이거나 NaN이면 막는다(NaN도 걸리도록 부정형으로 비교한다)
+        if (!(deltaTime >= 0))
+        {
+            throw new ArgumentOutOfRangeException(nameof(deltaTime), deltaTime, $"흐른 시간(deltaTime)은 0 이상이어야 합니다: {deltaTime}");
+        }
+
+        // 피버가 아니면 아무것도 하지 않는다
+        if (!_isActive) return false;
+
+        // 남은 시간에서 흐른 시간을 뺀다
+        _remainingSeconds -= deltaTime;
+
+        // 아직 남았으면 피버를 이어 간다
+        if (_remainingSeconds > 0) return false;
+
+        // 다 지났으면 피버를 끄고 게이지와 남은 시간을 비운다
+        _isActive = false;
+        _chargedClicks = 0;
+        _remainingSeconds = 0f;
         return true;
     }
 }
