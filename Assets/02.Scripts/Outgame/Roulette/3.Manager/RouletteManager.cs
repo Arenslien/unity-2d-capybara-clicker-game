@@ -1,9 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 룰렛 기획 값을 검사해(잘못된 값은 기본값으로 바꾸고 에러 로그) 칸을 내놓고, 룰렛 상태를 들고 돌리기 기록과 저장, 변경 알림을 맡는 매니저.
+// 룰렛 기획 값을 검사해(잘못된 값은 기본값으로 바꾸고 에러 로그) 칸을 내놓고, 룰렛 상태를 들고 돌리기 기록과 저장, 날짜 변경 감지, 변경 알림을 맡는 매니저.
 public class RouletteManager : SingletonBehaviour<RouletteManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -16,9 +17,14 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     private Roulette _roulette;
     private IRouletteRepository _repository;
     private IClock _clock;
+    private DateTime _currentDate;
+    private Coroutine _midnightTimer;
 
     // 룰렛 상태가 바뀌면 바뀐 상태를 알린다
     public event Action<IReadOnlyRoulette> OnRouletteChanged;
+
+    // 날짜가 바뀐 것을 알린다(RefreshDate가 날짜 변경을 처리한 뒤 한 번 낸다)
+    public event Action OnDayChanged;
 
     // 검사를 마친 6칸
     public IReadOnlyList<RouletteSlotSpec> Slots => _slots;
@@ -65,6 +71,74 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         Initialize(slots, dailySpins, spinDuration, new PlayerPrefsRouletteRepository(accountManager.Email), new SystemClock());
     }
 
+    private void Start()
+    {
+        // 초기화된 뒤에만 다음 KST 자정 타이머를 건다
+        if (_repository == null) return;
+        RestartMidnightTimer();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱으로 돌아왔을 때만 날짜를 다시 확인한다
+        if (hasFocus) RefreshAndRestartTimer();
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // 일시정지가 풀렸을 때만 날짜를 다시 확인한다
+        if (!pauseStatus) RefreshAndRestartTimer();
+    }
+
+    // 날짜를 다시 확인하고, 날짜가 바뀌었으면 자정 타이머를 다시 건다
+    private void RefreshAndRestartTimer()
+    {
+        if (RefreshDate())
+        {
+            RestartMidnightTimer();
+        }
+    }
+
+    // 돌고 있는 자정 타이머를 멈추고 새로 시작한다
+    private void RestartMidnightTimer()
+    {
+        // 돌고 있는 타이머가 있으면 멈추고, 지금 시각 기준으로 다음 자정 타이머를 새로 시작한다
+        if (_midnightTimer != null)
+        {
+            StopCoroutine(_midnightTimer);
+        }
+        _midnightTimer = StartCoroutine(WaitForNextMidnight());
+    }
+
+    // 다음 KST 자정까지 기다렸다가 날짜를 다시 확인하는 일을 되풀이한다
+    private IEnumerator WaitForNextMidnight()
+    {
+        while (true)
+        {
+            // 다음 자정까지 실제 시간으로 기다린 뒤 날짜를 확인한다
+            yield return new WaitForSecondsRealtime((float)KstCalendar.UntilNextMidnight(_clock.UtcNow).TotalSeconds);
+            RefreshDate();
+        }
+    }
+
+    public bool RefreshDate()
+    {
+        // 초기화 전이면 저장소가 없으므로 아무것도 하지 않는다
+        if (_repository == null) return false;
+
+        // 날짜가 그대로면 아무것도 하지 않는다
+        DateTime today = Today;
+        if (today == _currentDate) return false;
+
+        // 새 날짜를 기억한다(오늘 남은 횟수는 엔티티가 날짜 비교로 정하므로 저장할 것이 없다)
+        _currentDate = today;
+
+        // 날짜 변경과 룰렛 상태 변경을 차례로 알린다
+        OnDayChanged?.Invoke();
+        OnRouletteChanged?.Invoke(_roulette);
+        return true;
+    }
+
     public void Initialize(IReadOnlyList<RouletteSlotSpec> slots, int dailySpins, float spinDurationSeconds, IRouletteRepository repository, IClock clock)
     {
         // 빠진 저장소와 시계는 받을 수 없다
@@ -74,7 +148,8 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 기획 값을 검사해 잘못된 값은 기본값으로 바꾼다
         ApplySpec(slots, dailySpins, spinDurationSeconds);
 
-        // 저장된 룰렛 기록을 불러온다
+        // 지금 알고 있는 날짜를 오늘 KST 날짜로 채우고, 저장된 룰렛 기록을 불러온다
+        _currentDate = Today;
         _roulette = _repository.Load(DailySpins);
     }
 

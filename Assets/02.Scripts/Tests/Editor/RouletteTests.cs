@@ -62,6 +62,53 @@ public class RouletteTests
         Assert.That(roulette.GetRemaining(Today), Is.EqualTo(1));
     }
 
+    [Test]
+    public void 어제_다_쓴_기록이면_오늘은_3번이고_돌릴_수_있다()
+    {
+        // 준비: 어제 0번 남은 기록이다.
+        var roulette = new Roulette(3, 0, Today.AddDays(-1));
+
+        // 확인: 오늘 3번 남았고 돌릴 수 있다.
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(3));
+        Assert.That(roulette.CanSpin(Today), Is.True);
+    }
+
+    [Test]
+    public void 어제_한_번만_돌린_기록이면_남은_2번은_넘어오지_않고_오늘은_3번이다()
+    {
+        // 준비: 어제 2번 남은 기록이다.
+        var roulette = new Roulette(3, 2, Today.AddDays(-1));
+
+        // 확인: 오늘 3번이다.
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void 마지막으로_돌린_날짜가_미래여도_오류_없이_오늘은_3번이다()
+    {
+        // 준비: 내일(시계를 되돌린 상황) 0번 남은 기록이다.
+        var roulette = new Roulette(3, 0, Today.AddDays(1));
+
+        // 확인: 오늘 3번이고 돌릴 수 있다.
+        Assert.That(roulette.GetRemaining(Today), Is.EqualTo(3));
+        Assert.That(roulette.CanSpin(Today), Is.True);
+    }
+
+    [Test]
+    public void 다른_날_기록에서_오늘_한_번_쓰면_3에서_1을_뺀_2번이_남는다()
+    {
+        // 준비: 어제 0번 남은 기록이다.
+        var roulette = new Roulette(3, 0, Today.AddDays(-1));
+
+        // 실행: 오늘 한 번 쓴다.
+        bool used = roulette.TryUseSpin(Today);
+
+        // 확인: 2번 남고 날짜가 오늘이 된다.
+        Assert.That(used, Is.True);
+        Assert.That(roulette.RemainingSpins, Is.EqualTo(2));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(Today));
+    }
+
     [TestCase(-1)]
     [TestCase(4)]
     public void 남은_횟수가_0부터_하루_횟수_범위_밖이면_만들_수_없다(int remaining)
