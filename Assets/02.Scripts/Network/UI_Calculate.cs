@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+using System.Threading.Tasks;
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -25,19 +27,27 @@ public class UI_Calculate : MonoBehaviour
         _divButton.onClick.AddListener(() => OnClickOperatorButton(Operator.Div));
     }
 
-    private void OnClickOperatorButton(Operator oper)
+    private async void OnClickOperatorButton(Operator oper)
     {
-        StartCoroutine(RequestCalculation_Coroutine(oper));
+        try
+        {
+            _resultText.text = await GetCalculationResult(oper);
+        }
+        catch (SystemException e)
+        {
+            Debug.LogException(e);
+            _resultText.text = "Error";
+        }
     }
 
-    private IEnumerator RequestCalculation_Coroutine(Operator op)
+    private async Task<string> GetCalculationResult(Operator op)
     {
         string oper = op.ToString().ToLower();
         if (float.TryParse(_numberInputField1.text, out float number1) == false ||
             float.TryParse(_numberInputField2.text, out float number2) == false)
         {
             Debug.LogError($"올바른 숫자 형식이 아닙니다.");
-            yield break;
+            return null;
         }
 
         string url = $"{_baseUrl}/calculate/{oper}?number1={number1}&number2={number2}";
@@ -49,9 +59,9 @@ public class UI_Calculate : MonoBehaviour
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"[Error - {request.responseCode}] : {request.downloadHandler.text}");
-            yield break;
+            return null;
         }
 
-        _resultText.text = request.downloadHandler.text;
+        return request.downloadHandler.text;
     }
 }
