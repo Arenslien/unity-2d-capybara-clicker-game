@@ -19,13 +19,18 @@ public class UI_Calculate : MonoBehaviour
 
     private void Start()
     {
-        _addButton.onClick.AddListener(() => StartCoroutine(GetCalculationResult(Operator.Add)));
-        _subButton.onClick.AddListener(() => StartCoroutine(GetCalculationResult(Operator.Sub)));
-        _mulButton.onClick.AddListener(() => StartCoroutine(GetCalculationResult(Operator.Mul)));
-        _divButton.onClick.AddListener(() => StartCoroutine(GetCalculationResult(Operator.Div)));
+        _addButton.onClick.AddListener(() => OnClickOperatorButton(Operator.Add));
+        _subButton.onClick.AddListener(() => OnClickOperatorButton(Operator.Sub));
+        _mulButton.onClick.AddListener(() => OnClickOperatorButton(Operator.Mul));
+        _divButton.onClick.AddListener(() => OnClickOperatorButton(Operator.Div));
     }
 
-    private IEnumerator GetCalculationResult(Operator op)
+    private void OnClickOperatorButton(Operator oper)
+    {
+        StartCoroutine(RequestCalculation_Coroutine(oper));
+    }
+
+    private IEnumerator RequestCalculation_Coroutine(Operator op)
     {
         string oper = op.ToString().ToLower();
         if (float.TryParse(_numberInputField1.text, out float number1) == false ||
@@ -39,7 +44,7 @@ public class UI_Calculate : MonoBehaviour
 
         UnityWebRequest request = UnityWebRequest.Get(url);
 
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
         if (request.result != UnityWebRequest.Result.Success)
         {
