@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -29,15 +30,16 @@ public class UI_Calculate : MonoBehaviour
 
     private async void OnClickOperatorButton(Operator oper)
     {
-        try
+        string result = await GetCalculationResult(oper);
+
+        if (result == null)
         {
-            _resultText.text = await GetCalculationResult(oper);
-        }
-        catch (SystemException e)
-        {
-            Debug.LogException(e);
             _resultText.text = "Error";
+            return;
         }
+
+        JObject json = JObject.Parse(result);
+        _resultText.text = json["result"].ToString();
     }
 
     private async Task<string> GetCalculationResult(Operator op)
