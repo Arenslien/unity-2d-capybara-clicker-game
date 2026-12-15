@@ -2719,7 +2719,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a97a87a88c7c5348ba2907545c90f3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TextRequestTest
-  _url: http://10.20.0.7:8000/notice
+  _url: http://127.0.0.1:8000/notice
 --- !u!4 &1671697482
 Transform:
   m_ObjectHideFlags: 0
