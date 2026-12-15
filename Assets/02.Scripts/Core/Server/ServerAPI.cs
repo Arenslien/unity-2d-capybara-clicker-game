@@ -43,4 +43,21 @@ public static class ServerAPI
 
         return Get(path);
     }
+
+    public static async UniTask<ServerResponse> Post(string path, string json)
+    {
+        using (UnityWebRequest request = UnityWebRequest.Post(BaseURL + path, json, "application/json"))
+        {
+            try
+            {
+                await request.SendWebRequest();
+            }
+            catch (UnityWebRequestException exception)
+            {
+                Debug.LogError($"서버 요청 실패: {path}, {exception}");
+            }
+
+            return new ServerResponse(request.responseCode, request.downloadHandler.text);
+        }
+    }
 }
