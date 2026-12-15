@@ -32,15 +32,10 @@ public class UI_AttendancePopup : MonoBehaviour
             throw new InvalidOperationException($"{nameof(UI_AttendancePopup)}에는 칸이 {Attendance.CycleDays}개 연결되어야 합니다: {(_slots == null ? 0 : _slots.Length)}개");
         }
 
-        // 칸마다 그 일차의 보상과 재화 아이콘을 채운다
+        // 칸마다 그 일차의 보상과 재화 아이콘을 채우고, 보상 목록이 바뀌면 다시 채우도록 구독한다
         AttendanceManager attendanceManager = AttendanceManager.Instance;
-        for (int i = 0; i < _slots.Length; i++)
-        {
-            int day = i + 1;
-            Currency reward = attendanceManager.GetReward(day);
-            Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
-            _slots[i].SetReward(day, reward, icon);
-        }
+        RefreshRewards();
+        attendanceManager.OnRewardsChanged += RefreshRewards;
 
         // 수령 유스케이스를 만들고, 닫기·수령 버튼을 연결한다
         _claimUseCase = new ClaimAttendanceRewardUseCase();
@@ -78,6 +73,20 @@ public class UI_AttendancePopup : MonoBehaviour
         if (AttendanceManager.Instance != null)
         {
             AttendanceManager.Instance.OnAttendanceChanged -= Refresh;
+            AttendanceManager.Instance.OnRewardsChanged -= RefreshRewards;
+        }
+    }
+
+    private void RefreshRewards()
+    {
+        // 칸마다 그 일차의 보상과 재화 아이콘을 채운다
+        AttendanceManager attendanceManager = AttendanceManager.Instance;
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            int day = i + 1;
+            Currency reward = attendanceManager.GetReward(day);
+            Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
+            _slots[i].SetReward(day, reward, icon);
         }
     }
 
