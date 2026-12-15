@@ -80,7 +80,7 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = isEmailValid && isPasswordValid && !_isLoading;
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 게임 씬을 불러오는 중이면 다시 불러오지 않는다
         if (_isLoading)
@@ -97,7 +97,7 @@ public class UI_Login : MonoBehaviour
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인한다
         string email = _emailInput.text;
-        AuthResult result = _logInOrRegisterUseCase.Execute(email, _passwordInput.text);
+        AuthResult result = await _logInOrRegisterUseCase.Execute(email, _passwordInput.text);
 
         // 성공하면 Console에 남기고 로딩 화면을 보이며 게임 씬을 불러온다
         if (result.IsSuccess)
