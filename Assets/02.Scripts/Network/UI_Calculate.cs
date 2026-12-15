@@ -1,11 +1,9 @@
-using System;
-using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
-using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
+using Cysharp.Threading.Tasks;
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -30,7 +28,14 @@ public class UI_Calculate : MonoBehaviour
 
     private async void OnClickOperatorButton(Operator oper)
     {
-        string result = await GetCalculationResult(oper);
+        if (int.TryParse(_numberInputField1.text, out int number1) == false ||
+            int.TryParse(_numberInputField2.text, out int number2) == false)
+        {
+            Debug.LogError($"올바른 숫자 형식이 아닙니다.");
+            return;
+        }
+
+        string result = await GetCalculationResult(oper, number1, number2);
 
         if (result == null)
         {
@@ -42,28 +47,18 @@ public class UI_Calculate : MonoBehaviour
         _resultText.text = calculateResult.result.ToString();
     }
 
-    private async Task<string> GetCalculationResult(Operator op)
+    private async UniTask<string> GetCalculationResult(Operator oper, int number1, int number2)
     {
-        string oper = op.ToString().ToLower();
-        if (float.TryParse(_numberInputField1.text, out float number1) == false ||
-            float.TryParse(_numberInputField2.text, out float number2) == false)
+        var parameters = new Dictionary<string, string>
         {
-            Debug.LogError($"올바른 숫자 형식이 아닙니다.");
-            return null;
-        }
+            { "number1", number1.ToString() },
+            { "number2", number2.ToString() }
+        };
 
-        string url = $"{_baseUrl}/calculate/{oper}?number1={number1}&number2={number2}";
+        string op = oper.ToString().ToLower();
 
-        UnityWebRequest request = UnityWebRequest.Get(url);
+        ServerResponse response = await ServerAPI.Get($"/calculate/{op}", parameters);
 
-        await request.SendWebRequest();
-
-        if (request.result != UnityWebRequest.Result.Success)
-        {
-            Debug.LogError($"[Error - {request.responseCode}] : {request.downloadHandler.text}");
-            return null;
-        }
-
-        return request.downloadHandler.text;
+        return response.IsSuccess ? response.Body : null;
     }
 }
