@@ -16,7 +16,7 @@ public class RewardRequestTest : MonoBehaviour
 
         string json = response.Body;
 
-        var table = JsonUtility.FromJson<AtteendanceRewardTableDTO>(json);
+        var table = JsonUtility.FromJson<AttendanceRewardTableDTO>(json);
 
         foreach (AttendanceRewardDTO reward in table.rewards)
         {
