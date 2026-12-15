@@ -1,7 +1,7 @@
 // 게임 API 서버에 요청을 보내고 응답(ServerResponse)를 반환받는 정적 클래스
 
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -9,7 +9,7 @@ public static class ServerAPI
 {
     private const string BaseURL = "http://127.0.0.1:8000";
 
-    public static async Task<ServerResponse> Get(string path)
+    public static async UniTask<ServerResponse> Get(string path)
     {
         // 1. 주소 + 경로 => 최종 주소
         string finalURL = BaseURL + path;
@@ -18,9 +18,11 @@ public static class ServerAPI
         using (UnityWebRequest request = UnityWebRequest.Get(finalURL))
         {
             // 3. GET 요청 전송
-            await request.SendWebRequest();
-
-            if (request.result != UnityWebRequest.Result.Success)
+            try
+            {
+                await request.SendWebRequest();
+            }
+            catch (UnityWebRequestException exception)
             {
                 Debug.LogError($"[ServerAPI] - 서버 요청 실패({path}, {request.error})");
             }
@@ -29,7 +31,7 @@ public static class ServerAPI
         }
     }
 
-    public static Task<ServerResponse> Get(string path, Dictionary<string, string> parameters)
+    public static UniTask<ServerResponse> Get(string path, Dictionary<string, string> parameters)
     {
         foreach (var pair in parameters)
         {
