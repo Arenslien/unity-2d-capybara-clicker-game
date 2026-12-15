@@ -1,5 +1,6 @@
 // 게임 API 서버에 요청을 보내고 응답(ServerResponse)를 반환받는 정적 클래스
 
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -26,5 +27,18 @@ public static class ServerAPI
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
         }
+    }
+
+    public static Task<ServerResponse> Get(string path, Dictionary<string, string> parameters)
+    {
+        foreach (var pair in parameters)
+        {
+            string separator = path.Contains("?") ? "&" : "?";
+            string key = UnityWebRequest.EscapeURL(pair.Key);
+            string value = UnityWebRequest.EscapeURL(pair.Value);
+            path += $"{separator}{key}={value}";
+        }
+
+        return Get(path);
     }
 }
