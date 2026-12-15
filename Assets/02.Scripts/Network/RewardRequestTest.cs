@@ -8,9 +8,9 @@ public class RewardRequestTest : MonoBehaviour
     {
         ServerResponse response = await ServerAPI.Get(_path);
 
-        if (response == null)
+        if (!response.IsSuccess)
         {
-            Debug.Log($"[RewardRequestTest] - response: {response}");
+            Debug.Log($"[RewardRequestTest] - 요청 실패({response})");
             return;
         }
 
