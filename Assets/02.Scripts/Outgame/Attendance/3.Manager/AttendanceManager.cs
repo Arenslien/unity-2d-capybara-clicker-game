@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 테이블을 검사해 일차별 보상을 내놓고, 출석 상태를 들고 오늘 수령과 저장, 변경 알림을 맡는 매니저.
+// 출석 보상 테이블(서버 값, 못 받으면 SO 값)을 검사해 일차별 보상을 내놓고, 출석 상태를 들고 오늘 수령과 저장, 변경 알림을 맡는 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -22,6 +23,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     // 날짜가 바뀐 것을 알린다(RefreshDate가 날짜 변경을 처리한 뒤 한 번 낸다)
     public event Action OnDayChanged;
+
+    // 보상 목록이 서버 값으로 바뀐 것을 알린다
+    public event Action OnRewardsChanged;
 
     // 지금 시계의 KST 날짜로 오늘 받을 수 있는지 돌려준다
     public bool CanClaimToday => _attendance.CanClaim(Today);
@@ -59,9 +63,29 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private void Start()
     {
+        // 서버에서 보상 테이블을 받아 오기 시작한다(기다리는 동안은 SO 값을 쓴다)
+        LoadServerRewards();
+
         // 초기화된 뒤에만 다음 KST 자정 타이머를 건다
         if (_repository == null) return;
         RestartMidnightTimer();
+    }
+
+    // 서버 보상 테이블을 받아 쓸 수 있으면 바꾸고, 아니면 SO 값을 그대로 둔다
+    private async void LoadServerRewards()
+    {
+        // 서버에서 보상 목록을 받는다
+        IAttendanceRewardTableSource source = new ServerAttendanceRewardTableSource();
+        IReadOnlyList<AttendanceRewardSpec> specs = await source.Load();
+
+        // 기다리는 사이 매니저가 사라졌으면 아무것도 하지 않는다
+        if (this == null) return;
+
+        // 받은 목록을 쓸 수 없으면 SO 값을 그대로 쓴다
+        if (!TryApplyRewards(specs))
+        {
+            Debug.LogWarning($"{nameof(AttendanceManager)}: 서버 출석 보상 테이블을 쓸 수 없어 {nameof(AttendanceRewardTableSO)} 값을 씁니다.");
+        }
     }
 
     private void OnApplicationFocus(bool hasFocus)
@@ -133,6 +157,28 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 일차별 보상을 보상 목록에서 꺼낸다
         return _rewards.GetReward(day);
+    }
+
+    public bool TryApplyRewards(IReadOnlyList<AttendanceRewardSpec> specs)
+    {
+        // 받은 목록이 없으면 지금 보상을 그대로 둔다
+        if (specs == null) return false;
+
+        // 검사를 통과하지 못하면 지금 보상을 그대로 둔다
+        AttendanceRewards rewards;
+        try
+        {
+            rewards = new AttendanceRewards(specs);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        // 통과한 목록으로 바꾸고 알린다
+        _rewards = rewards;
+        OnRewardsChanged?.Invoke();
+        return true;
     }
 
     public IReadOnlyAttendance Get()

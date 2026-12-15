@@ -727,4 +727,102 @@ public class AttendanceManagerTests
         // 실행·확인: clock이 null이면 ArgumentNullException이다.
         Assert.Throws<ArgumentNullException>(() => _manager.Initialize(PlanRewards(), repository, null));
     }
+
+    // ---- 서버 보상 테이블 ----
+
+    // 7일차만 젬 100인 서버 보상 목록
+    private static List<AttendanceRewardSpec> ServerSpecs()
+    {
+        return new List<AttendanceRewardSpec>
+        {
+            new AttendanceRewardSpec(CurrencyType.Gem, 10),
+            new AttendanceRewardSpec(CurrencyType.Gem, 20),
+            new AttendanceRewardSpec(CurrencyType.Gold, 10000),
+            new AttendanceRewardSpec(CurrencyType.Gem, 30),
+            new AttendanceRewardSpec(CurrencyType.Gem, 40),
+            new AttendanceRewardSpec(CurrencyType.Gold, 20000),
+            new AttendanceRewardSpec(CurrencyType.Gem, 100),
+        };
+    }
+
+    [Test]
+    public void TryApplyRewards에_올바른_7줄을_주면_true고_GetReward가_서버_값을_돌려준다()
+    {
+        // 준비: 기획 테이블(7일차 젬 50)로 초기화한다.
+        InitializeManager(Attendance.StartCycle(Day(1)), ClockOn(1));
+
+        // 실행: 서버 목록을 적용한다.
+        bool applied = _manager.TryApplyRewards(ServerSpecs());
+
+        // 확인: 적용되었고 7일차는 젬 100이다.
+        Assert.That(applied, Is.True);
+        Assert.That(_manager.GetReward(7), Is.EqualTo(new Currency(CurrencyType.Gem, 100)));
+    }
+
+    [Test]
+    public void TryApplyRewards에_올바른_7줄을_주면_OnRewardsChanged를_한_번_낸다()
+    {
+        // 준비: 초기화하고 알림 횟수를 센다.
+        InitializeManager(Attendance.StartCycle(Day(1)), ClockOn(1));
+        int changedCount = 0;
+        _manager.OnRewardsChanged += () => changedCount++;
+
+        // 실행: 서버 목록을 적용한다.
+        _manager.TryApplyRewards(ServerSpecs());
+
+        // 확인: 한 번 알렸다.
+        Assert.That(changedCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void TryApplyRewards에_null을_주면_false고_기획_값과_알림이_그대로다()
+    {
+        // 준비: 초기화하고 알림 횟수를 센다.
+        InitializeManager(Attendance.StartCycle(Day(1)), ClockOn(1));
+        int changedCount = 0;
+        _manager.OnRewardsChanged += () => changedCount++;
+
+        // 실행: 서버에서 받지 못한 경우(null)를 적용한다.
+        bool applied = _manager.TryApplyRewards(null);
+
+        // 확인: 적용되지 않았고 7일차는 기획 값 젬 50이며 알리지 않았다.
+        Assert.That(applied, Is.False);
+        Assert.That(_manager.GetReward(7), Is.EqualTo(new Currency(CurrencyType.Gem, 50)));
+        Assert.That(changedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void TryApplyRewards에_6줄을_주면_false고_기획_값과_알림이_그대로다()
+    {
+        // 준비: 초기화하고 알림 횟수를 센다. 서버 목록에서 7일차를 뺀다.
+        InitializeManager(Attendance.StartCycle(Day(1)), ClockOn(1));
+        int changedCount = 0;
+        _manager.OnRewardsChanged += () => changedCount++;
+        List<AttendanceRewardSpec> specs = ServerSpecs();
+        specs.RemoveAt(6);
+
+        // 실행: 6줄을 적용한다.
+        bool applied = _manager.TryApplyRewards(specs);
+
+        // 확인: 적용되지 않았고 기획 값이 그대로이며 알리지 않았다.
+        Assert.That(applied, Is.False);
+        Assert.That(_manager.GetReward(7), Is.EqualTo(new Currency(CurrencyType.Gem, 50)));
+        Assert.That(changedCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void TryApplyRewards에_Ruby_줄이_있으면_false고_기획_값이_그대로다()
+    {
+        // 준비: 초기화하고 서버 목록의 4일차를 Ruby로 바꾼다.
+        InitializeManager(Attendance.StartCycle(Day(1)), ClockOn(1));
+        List<AttendanceRewardSpec> specs = ServerSpecs();
+        specs[3] = new AttendanceRewardSpec(CurrencyType.Ruby, 30);
+
+        // 실행: 적용한다.
+        bool applied = _manager.TryApplyRewards(specs);
+
+        // 확인: 적용되지 않았고 4일차는 기획 값 젬 30이다.
+        Assert.That(applied, Is.False);
+        Assert.That(_manager.GetReward(4), Is.EqualTo(new Currency(CurrencyType.Gem, 30)));
+    }
 }
