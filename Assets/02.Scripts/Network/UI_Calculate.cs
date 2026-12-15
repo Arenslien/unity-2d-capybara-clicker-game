@@ -38,8 +38,8 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        JObject json = JObject.Parse(result);
-        _resultText.text = json["result"].ToString();
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(result);
+        _resultText.text = calculateResult.result.ToString();
     }
 
     private async Task<string> GetCalculationResult(Operator op)
