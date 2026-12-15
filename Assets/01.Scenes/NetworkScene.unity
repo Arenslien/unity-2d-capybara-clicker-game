@@ -2809,7 +2809,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b519c360c2aa1444bf2367debf4ee1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AccountRequestTest
-  _path: /auth/login
+  _path: /auth/register
   _email: test@test.com
   _password: test1234
 --- !u!4 &1742898224
