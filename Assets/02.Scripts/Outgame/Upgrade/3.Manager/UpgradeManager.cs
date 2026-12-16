@@ -70,11 +70,12 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
                 $"빠짐: [{string.Join(", ", missing)}], 겹침: [{string.Join(", ", duplicated)}], 알 수 없음: [{string.Join(", ", unknowns)}]");
         }
 
-        // 로그인한 이메일이 없으면 0레벨로 채워 두고 로그인 씬을 연다
+        // 로그인하지 않았거나 플레이어 데이터가 없으면 0레벨로 채워 두고 로그인 씬을 연다
         AccountManager accountManager = AccountManager.Instance;
-        if (accountManager == null || !accountManager.IsSignedIn)
+        PlayerDataManager playerDataManager = PlayerDataManager.Instance;
+        if (accountManager == null || !accountManager.IsSignedIn || playerDataManager == null)
         {
-            Debug.LogWarning($"{nameof(UpgradeManager)}: 로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            Debug.LogWarning($"{nameof(UpgradeManager)}: 로그인한 계정이나 플레이어 데이터가 없어 {LoginSceneName}을 엽니다.");
             foreach (UpgradeSpec spec in _specTable.Specs)
             {
                 _upgrades[spec.Type] = new Upgrade(spec, 0);
@@ -83,10 +84,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return;
         }
 
-        // 로그인한 이메일로 계정별 저장소를 만든다
-        _repository = new PlayerPrefsUpgradeRepository(accountManager.Email);
+        // 로그인할 때 서버에서 받아 둔 플레이어 데이터 저장소를 쓴다
+        _repository = playerDataManager.UpgradeRepository;
 
-        // 줄마다 저장소에서 저장된 레벨의 업그레이드를 불러온다
+        // 줄마다 저장소(캐시)에서 저장된 레벨의 업그레이드를 불러온다
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
             _upgrades[spec.Type] = _repository.Load(spec);

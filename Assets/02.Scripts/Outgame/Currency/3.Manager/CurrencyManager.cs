@@ -25,11 +25,12 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
     {
         base.Awake();
 
-        // 로그인한 이메일이 없으면 0으로 채워 두고 로그인 씬을 연다
+        // 로그인하지 않았거나 플레이어 데이터가 없으면 0으로 채워 두고 로그인 씬을 연다
         AccountManager accountManager = AccountManager.Instance;
-        if (accountManager == null || !accountManager.IsSignedIn)
+        PlayerDataManager playerDataManager = PlayerDataManager.Instance;
+        if (accountManager == null || !accountManager.IsSignedIn || playerDataManager == null)
         {
-            Debug.LogWarning($"{nameof(CurrencyManager)}: 로그인한 이메일이 없어 {LoginSceneName}을 엽니다.");
+            Debug.LogWarning($"{nameof(CurrencyManager)}: 로그인한 계정이나 플레이어 데이터가 없어 {LoginSceneName}을 엽니다.");
             for (int i = 0; i < (int)CurrencyType.Count; i++)
             {
                 _balances[i] = new Currency((CurrencyType)i, 0);
@@ -38,10 +39,10 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
             return;
         }
 
-        // 로그인한 이메일로 계정별 저장소를 만든다
-        _repository = new PlayerPrefsCurrencyRepository(accountManager.Email);
+        // 로그인할 때 서버에서 받아 둔 플레이어 데이터 저장소를 쓴다
+        _repository = playerDataManager.CurrencyRepository;
 
-        // 저장소에서 모든 재화 잔액을 불러온다
+        // 저장소(캐시)에서 모든 재화 잔액을 불러온다
         for (int i = 0; i < (int)CurrencyType.Count; i++)
         {
             _balances[i] = _repository.Load((CurrencyType)i);

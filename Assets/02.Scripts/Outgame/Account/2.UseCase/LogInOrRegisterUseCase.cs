@@ -30,6 +30,24 @@ public class LogInOrRegisterUseCase
             result = await AccountManager.Instance.LogIn(account);
         }
 
+        // 가입·로그인에 실패했으면 그 결과를 돌려준다
+        if (!result.IsSuccess)
+        {
+            return result;
+        }
+
+        // 게임 씬에 들어가기 전에 서버에서 플레이어 데이터를 한 번 받아 둔다
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+        }
+        catch (Exception)
+        {
+            // 못 받았으면 빈 데이터로 시작하지 않도록 로그아웃하고 실패로 돌려준다
+            AccountManager.Instance.LogOut();
+            return new AuthResult(false, AuthFailReason.PlayerDataLoadFailed);
+        }
+
         // 가입 또는 로그인 결과를 돌려준다
         return result;
     }

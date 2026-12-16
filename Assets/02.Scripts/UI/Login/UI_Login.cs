@@ -156,6 +156,8 @@ public class UI_Login : MonoBehaviour
                 return "비밀번호가 틀렸습니다.";
             case AuthFailReason.EmailAlreadyExists:
                 return "이미 가입된 이메일입니다.";
+            case AuthFailReason.PlayerDataLoadFailed:
+                return "플레이어 데이터를 불러오지 못했습니다.";
             default:
                 return "로그인에 실패했습니다.";
         }
