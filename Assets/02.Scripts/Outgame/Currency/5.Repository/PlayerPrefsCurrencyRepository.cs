@@ -31,6 +31,7 @@ public class PlayerPrefsCurrencyRepository : ICurrencyRepository
 
     public Currency Load(CurrencyType type)
     {
+        Debug.Log("재화 데이터 로드 중...");
         // 저장된 값이 재화로 쓸 수 있는 숫자이면 그 값을 돌려준다
         string saved = PlayerPrefs.GetString(GetKey(type), string.Empty);
         if (double.TryParse(saved, NumberStyles.Float, CultureInfo.InvariantCulture, out double amount)

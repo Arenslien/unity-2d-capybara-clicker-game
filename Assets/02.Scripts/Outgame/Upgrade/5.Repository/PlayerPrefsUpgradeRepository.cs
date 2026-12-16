@@ -30,6 +30,7 @@ public class PlayerPrefsUpgradeRepository : IUpgradeRepository
 
     public Upgrade Load(UpgradeSpec spec)
     {
+        Debug.Log("업그레이드 데이터 로드 중...");
         // 저장된 레벨을 읽고, 없으면 0으로 본다
         int level = PlayerPrefs.GetInt(GetKey(spec.Type), 0);
 
